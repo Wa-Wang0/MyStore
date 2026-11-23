@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { QUANTITY_MAX_LENGTH, cleanQuantityText, quantityProblem } from "../utils/quantity.js";
 
 /**
- * Whole-number quantity field limited to 1..max.
+ * Whole-number quantity field limited to 1..max. Only digits are accepted;
+ * anything else is ignored.
  *
  * onChange(n) is called with a valid whole number, or with null while the typed
  * text is invalid (so a parent can disable "Add to Cart"). When the field loses
@@ -21,18 +23,16 @@ export default function QuantityInput({ value, max, onChange, disabled = false, 
     }
   }, [value]);
 
-  function problemWith(text) {
-    if (!/^\d+$/.test(text.trim())) return "Enter a whole number.";
-    const n = Number(text);
-    if (n < 1) return "Quantity must be at least 1.";
-    if (n > max) return `Only ${max} available.`;
-    return "";
-  }
-
   function handleChange(event) {
-    const text = event.target.value;
+    const { text, rejected } = cleanQuantityText(event.target.value);
+    if (rejected) {
+      // A letter, dot, minus or symbol was typed or pasted: ignore the whole
+      // change (never "fix" it into a different number) and say why.
+      setError("Numbers only (0-9).");
+      return;
+    }
     setDraft(text);
-    const problem = problemWith(text);
+    const problem = quantityProblem(text, max);
     setError(problem);
     if (problem) {
       onChange(null);
@@ -65,8 +65,9 @@ export default function QuantityInput({ value, max, onChange, disabled = false, 
           onClick={() => step(-1)} disabled={disabled || lastValid.current <= 1}>
           -
         </button>
-        <input className="qty-input" type="text" inputMode="numeric" aria-label={label}
-          value={draft} onChange={handleChange} onBlur={handleBlur} disabled={disabled}
+        <input className="qty-input" type="text" inputMode="numeric" autoComplete="off"
+          maxLength={QUANTITY_MAX_LENGTH} aria-label={label} value={draft}
+          onChange={handleChange} onBlur={handleBlur} disabled={disabled}
           aria-invalid={error ? "true" : "false"} />
         <button type="button" className="qty-btn" aria-label="Increase quantity"
           onClick={() => step(1)} disabled={disabled || lastValid.current >= max}>

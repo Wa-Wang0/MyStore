@@ -12,8 +12,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import Category, Product
-from .serializers import CategorySerializer, ProductSerializer
-from .services import validate_cart
+from rest_framework import status
+
+from .serializers import CategorySerializer, CheckoutSerializer, OrderSerializer, ProductSerializer
+from .services import CartChanged, place_order, validate_cart
 
 
 def active_products():
@@ -102,3 +104,18 @@ class CartValidateView(APIView):
     def post(self, request):
         items = request.data.get("items") if hasattr(request.data, "get") else None
         return Response(validate_cart(items))
+
+
+class OrderCreateView(APIView):
+    """POST /api/orders/  -> 201 order | 400 field errors | 409 cart changed."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = CheckoutSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)  # 400 with per-field messages
+        try:
+            order = place_order(serializer.validated_data)
+        except CartChanged as changed:
+            return Response(changed.payload, status=status.HTTP_409_CONFLICT)
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)

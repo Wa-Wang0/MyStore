@@ -1,0 +1,14 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'store_admin/store.css' %}">
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'store_admin:index' %}">Store overview</a>
+    {% block store_breadcrumbs %}{% endblock %}
+  </div>
+{% endblock %}

@@ -1,0 +1,36 @@
+# System explanation
+
+## Customer to admin flow
+
+1. React requests products and categories from Django. The server hides inactive products and returns stock separately so a sold-out product remains visible.
+2. The browser stores product IDs and quantities. Django returns current prices, stock issues, line totals, and the final total for the cart and checkout.
+3. On submission Django validates the customer fields and rechecks the displayed prices, stock, and product availability. A conflict returns the current cart for review. A successful transaction creates a Pending order and its item snapshots and deducts stock together. React clears the cart after receiving the saved order and opens the confirmation.
+4. A staff member signs in, manages the catalog, and opens the saved order. Status advances from Pending to Confirmed, Preparing, Shipped, and Completed. Pending or Confirmed can move to Cancelled. Cancellation and stock restoration share one transaction, with an update condition that prevents a second restoration.
+5. The overview counts all products and orders and sums Completed orders for total sales. The customer summary groups orders by trimmed lowercase email, takes the latest name and phone, counts all orders, and sums Completed orders.
+
+## Data model
+
+| Record | Stored data |
+| --- | --- |
+| Category | Name with case-insensitive uniqueness |
+| Product | Category, name, image reference, description, price in centavos, stock, and active and featured settings |
+| Order | Unique reference, contact and delivery details, payment selection, status, total in centavos, timestamp, and stock restoration flag |
+| Order item | Product link, name and unit price snapshots, quantity, and line total |
+
+Referenced products and categories are protected from deletion. Staff can hide a referenced product using its Active setting. The SQLite file keeps catalog and order data across server restarts. The cart belongs to the current browser profile and the latest confirmation belongs to the current browser session.
+
+## Limitations
+
+Payment methods are demo selections only. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits can leave its outcome uncertain to the browser. Checkout currently treats another submission as a new order.
+
+## Tools and disclosure
+
+Used React, React Router, Vite, Django, Django REST Framework, and Django's built-in admin templates as the basis for the staff dashboard. Codex assisted with code review, admin implementation, testing, and documentation. I have also used Claude.ai as my assistant in building this simple e-commerce Webapp(UI flows both admin/customer) and Folder Structure. The captioned demo uses screenshots from the Chrome walkthrough with fictional test records. Bundled illustrations and store contact details are sample content.
+
+## Progress record
+
+| Day | Date | Completed | Next | Blockers | Approximate time |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Date unrecorded | Created the project folder and file structure and set up the GitHub repository. | Build the customer storefront and cart. | Unrecorded | Unrecorded |
+| 2 | November 21, 2026 | Completed Step 2b customer home, shop, product details, and cart. Tested the cart at 375 px. | Step 3 checkout. | Unrecorded | Estimated 7+ hours |
+| Review and completion | November 23, 2026 | Completed staff catalog management, order status updates, cancellation, and reporting. Verified the connected flow, recorded the acceptance results, and captured desktop and mobile evidence. | Publish the project to GitHub and share repository and demo access with the reviewer. | No blockers in local acceptance testing. | Almost 8 hours |

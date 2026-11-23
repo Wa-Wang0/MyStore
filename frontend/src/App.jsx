@@ -6,6 +6,7 @@ import Products from "./pages/customer/Products.jsx";
 import ProductDetail from "./pages/customer/ProductDetail.jsx";
 import Cart from "./pages/customer/Cart.jsx";
 import Checkout from "./pages/customer/Checkout.jsx";
+import OrderConfirmation from "./pages/customer/OrderConfirmation.jsx";
 import NotFound from "./pages/customer/NotFound.jsx";
 
 export default function App() {
@@ -19,9 +20,9 @@ export default function App() {
             <Route path="products/:id" element={<ProductDetail />} />
             <Route path="cart" element={<Cart />} />
             <Route path="checkout" element={<Checkout />} />
+            <Route path="order-confirmation" element={<OrderConfirmation />} />
             <Route path="*" element={<NotFound />} />
           </Route>
-          {/* Admin routes are added in Step 4. */}
         </Routes>
       </CartProvider>
     </BrowserRouter>

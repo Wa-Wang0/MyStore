@@ -55,6 +55,7 @@ export const api = {
     return request(`/products/${qs ? `?${qs}` : ""}`);
   },
   product: (id) => request(`/products/${id}/`),
+  placeOrder: (payload) => request("/orders/", { method: "POST", body: payload }),
   validateCart: (items) =>
     request("/cart/validate/", {
       method: "POST",

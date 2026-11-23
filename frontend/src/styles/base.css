@@ -78,3 +78,23 @@ input[type="text"], input[type="search"], input[type="email"], input[type="tel"]
 .state-title { color: var(--text); }
 .state-error { color: var(--danger); }
 .state .btn { margin: 4px; }
+
+/* Checkout form extras */
+textarea { min-height: 88px; resize: vertical; font: inherit; }
+.btn-block { width: 100%; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
+fieldset.field { border: 0; padding: 0; margin: 0 0 12px; }
+fieldset.field legend { padding: 0; margin-bottom: 4px; }
+.radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; margin-bottom: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-weight: 400; }
+.radio input { width: 20px; height: 20px; accent-color: var(--accent); }
+input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--danger); }
+
+.banner { padding: 12px 16px; margin-bottom: 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); }
+.banner h1 { font-size: 1.4rem; margin-bottom: 4px; }
+.banner ul { margin: 6px 0 0 18px; padding: 0; }
+.banner li { list-style: disc; }
+.banner-warning { background: #fff6e0; border-color: #e3b341; }
+.banner-error { background: #fde8e6; border-color: var(--danger); color: var(--danger); margin: 12px 0; }
+.banner-success { background: #e6f4ec; border-color: var(--ok); }
+.badge-pending { background: #fff1c2; color: #7a5a00; }
+.order-number { font-size: 1.25rem; letter-spacing: 0.05em; overflow-wrap: anywhere; }

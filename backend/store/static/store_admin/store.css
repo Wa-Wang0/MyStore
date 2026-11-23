@@ -1,0 +1,67 @@
+.store-metrics,
+.store-records,
+.store-order {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    margin: 0 0 1.5rem;
+    padding: 0;
+}
+
+.store-metrics > div,
+.store-panel {
+    background: var(--darkened-bg);
+    border: 1px solid var(--hairline-color);
+    border-radius: 6px;
+    min-width: 0;
+    padding: 1rem;
+}
+
+.store-metrics dd {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: .35rem 0 0;
+}
+
+.store-records > li,
+.store-items > li {
+    list-style: none;
+}
+
+.store-panel h2 {
+    margin-top: 0;
+}
+
+.store-details,
+.store-items {
+    margin: 0;
+    padding: 0;
+}
+
+.store-details > div,
+.store-items > li {
+    border-bottom: 1px solid var(--hairline-color);
+    display: flex;
+    gap: .5rem 1rem;
+    justify-content: space-between;
+    padding: .55rem 0;
+}
+
+.store-details dt {
+    font-weight: 600;
+}
+
+.store-details dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+.store-status {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: 1rem;
+}

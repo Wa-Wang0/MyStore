@@ -99,3 +99,21 @@
   .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .detail { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
 }
+
+/* Checkout + confirmation */
+.checkout-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+.panel { padding: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.summary-lines { display: grid; gap: 8px; margin-bottom: 8px; }
+.summary-line { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.summary-name { font-weight: 600; margin: 0; overflow-wrap: anywhere; }
+.summary-detail { color: var(--muted); margin: 0; font-size: 0.9rem; }
+.summary-total { font-weight: 600; margin: 0; white-space: nowrap; }
+.totals-flat { max-width: none; margin: 0; padding: 0; border: 0; background: none; }
+.details-list div { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.details-list dt { color: var(--muted); font-size: 0.85rem; }
+.details-list dd { margin: 0; overflow-wrap: anywhere; }
+
+@media (min-width: 800px) {
+  .checkout-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
+  .checkout-grid > form { order: -1; }
+}

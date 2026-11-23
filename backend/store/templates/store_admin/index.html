@@ -1,0 +1,23 @@
+{% extends "admin/index.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'store_admin/store.css' %}">
+{% endblock %}
+{% block coltype %}colM{% endblock %}
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+  {% if metrics %}
+    <dl class="store-metrics" aria-label="Store metrics">
+      {% for label, value in metrics %}
+        <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+      {% endfor %}
+    </dl>
+  {% endif %}
+  {% if can_view_orders %}
+    <p><a class="button" href="{% url 'store_admin:customers' %}">View customers</a></p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

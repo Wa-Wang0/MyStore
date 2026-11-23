@@ -1,0 +1,53 @@
+{% extends "store_admin/base.html" %}
+
+{% block store_breadcrumbs %}
+  &rsaquo; <a href="{% url 'store_admin:store_order_changelist' %}">Orders</a>
+  &rsaquo; {{ order.order_number }}
+{% endblock %}
+
+{% block content %}
+  <div class="store-order">
+    <section class="store-panel">
+      <h2>Order details</h2>
+      <dl class="store-details">
+        <div><dt>Status</dt><dd>{{ order.status }}</dd></div>
+        <div><dt>Placed</dt><dd>{{ order.created_at|date:"M j, Y, g:i A" }}</dd></div>
+        <div><dt>Customer</dt><dd>{{ order.customer_name }}</dd></div>
+        <div><dt>Email</dt><dd>{{ order.email }}</dd></div>
+        <div><dt>Contact number</dt><dd>{{ order.contact_number }}</dd></div>
+        <div><dt>Delivery address</dt><dd>{{ order.delivery_address|linebreaksbr }}</dd></div>
+        <div><dt>Payment method</dt><dd>{{ order.payment_method }}</dd></div>
+        <div><dt>Order notes</dt><dd>{{ order.notes|default:"None"|linebreaksbr }}</dd></div>
+      </dl>
+      {% if statuses %}
+        <form method="post" class="store-status">
+          {% csrf_token %}
+          <input type="hidden" name="previous_status" value="{{ order.status }}">
+          <label for="order-status">Move to</label>
+          <select name="status" id="order-status" required>
+            <option value="">Select a status</option>
+            {% for status in statuses %}
+              <option value="{{ status }}">{{ status.label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="button default">Update status</button>
+        </form>
+      {% endif %}
+    </section>
+    <section class="store-panel">
+      <h2>Items</h2>
+      <ul class="store-items">
+        {% for item, unit_price, line_total in lines %}
+          <li>
+            <div><strong>{{ item.product_name }}</strong><br>{{ item.quantity }} &times; {{ unit_price }}</div>
+            <strong>{{ line_total }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+      <dl class="store-details">
+        <div><dt>Subtotal</dt><dd>{{ order_total }}</dd></div>
+        <div><dt>Total</dt><dd><strong>{{ order_total }}</strong></dd></div>
+      </dl>
+    </section>
+  </div>
+{% endblock %}

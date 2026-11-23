@@ -1,0 +1,23 @@
+{% extends "store_admin/base.html" %}
+
+{% block store_breadcrumbs %} &rsaquo; Customers{% endblock %}
+
+{% block content %}
+  {% if customers %}
+    <ul class="store-records" aria-label="Customers">
+      {% for customer in customers %}
+        <li class="store-panel">
+          <h2>{{ customer.name }}</h2>
+          <dl class="store-details">
+            <div><dt>Email</dt><dd>{{ customer.email }}</dd></div>
+            <div><dt>Contact number</dt><dd>{{ customer.phone }}</dd></div>
+            <div><dt>Orders</dt><dd>{{ customer.orders }}</dd></div>
+            <div><dt>Completed order total</dt><dd>{{ customer.completed_total }}</dd></div>
+          </dl>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>Customers appear here after the first order is placed.</p>
+  {% endif %}
+{% endblock %}
