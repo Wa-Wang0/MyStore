@@ -24,7 +24,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000
 ```
 
-The environment example documents the development secret, allowed hosts, CORS origins, optional SQLite path, and optional MySQL connection settings. Leave `DB_ENGINE=sqlite` for the reviewed setup.
+The environment example documents the development secret, allowed hosts, CORS origins, public-endpoint throttle rates, optional SQLite path, and optional MySQL connection settings. Leave `DB_ENGINE=sqlite` for the reviewed setup. When `DEBUG=False`, Django refuses to start without an explicit `SECRET_KEY` and enables secure session/CSRF cookies.
 
 In a second terminal from the repository root, start React:
 
@@ -56,6 +56,8 @@ Product detail uses `/products/<id>`. The storefront opens `/order-confirmation`
 | `GET /api/products/<id>/` | Return an active product and up to three related items |
 | `POST /api/cart/validate/` | Return current prices, stock issues, and validated totals |
 | `POST /api/orders/` | Validate checkout and save a pending order |
+
+Checkout accepts an optional `client_reference` UUID. Replaying a request with the same reference returns the order that already exists (`200`) instead of creating a duplicate or deducting stock twice; a new order returns `201`. The two public `POST` routes are rate limited to `THROTTLE_ORDERS` and `THROTTLE_CART` (see `.env.example`) and return `429` when exceeded.
 
 A category has many products. An order has one or more order items, each linked to a product and storing a snapshot of its name and unit price. The customer summary groups orders by normalized checkout email. [System explanation and progress record](EXPLANATION.md)
 

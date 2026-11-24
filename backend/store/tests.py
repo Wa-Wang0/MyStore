@@ -4,9 +4,13 @@ Run with:  python manage.py test
 These tests build their own data, so they do not depend on seed_store.
 """
 import re
+import uuid
 from unittest.mock import patch
 
+from django.core.cache import cache
+from django.db.models import QuerySet
 from rest_framework.test import APITestCase
+from rest_framework.throttling import ScopedRateThrottle
 
 from .models import Category, Order, OrderItem, Product
 
@@ -79,6 +83,9 @@ class PublicProductApiTests(APITestCase):
 
 class CartValidateApiTests(APITestCase):
     URL = "/api/cart/validate/"
+
+    def setUp(self):
+        cache.clear()  # throttling state is process-wide, not database-scoped
 
     @classmethod
     def setUpTestData(cls):
@@ -161,6 +168,9 @@ class CheckoutApiTests(APITestCase):
 
     URL = "/api/orders/"
 
+    def setUp(self):
+        cache.clear()
+
     @classmethod
     def setUpTestData(cls):
         coffee = Category.objects.create(name="Coffee")
@@ -220,6 +230,27 @@ class CheckoutApiTests(APITestCase):
     def test_order_numbers_are_unique(self):
         numbers = {self.place(items=[self.line(self.instant, 1)]).json()["order_number"] for _ in range(5)}
         self.assertEqual(len(numbers), 5)
+
+    def test_replayed_checkout_returns_the_original_order_once(self):
+        reference = str(uuid.uuid4())
+        first = self.place(client_reference=reference)
+        second = self.place(client_reference=reference)
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(first.json()["order_number"], second.json()["order_number"])
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(OrderItem.objects.count(), 2)
+        self.assertEqual(self.stock(self.cold), 3)  # deducted once, not twice
+        self.assertEqual(self.stock(self.instant), 8)
+
+    def test_a_new_reference_creates_a_new_order(self):
+        self.place(client_reference=str(uuid.uuid4()), items=[self.line(self.instant, 1)])
+        self.place(client_reference=str(uuid.uuid4()), items=[self.line(self.instant, 1)])
+        self.assertEqual(Order.objects.count(), 2)
+        self.assertEqual(self.stock(self.instant), 7)
+
+    def test_invalid_client_reference_is_rejected(self):
+        self.assert_rejected("client_reference", client_reference="not-a-uuid")
 
     def test_order_line_snapshots_survive_product_edits(self):
         order_number = self.place().json()["order_number"]
@@ -316,6 +347,25 @@ class CheckoutApiTests(APITestCase):
         self.assertEqual(Order.objects.count(), 0)
 
     # all-or-nothing ---------------------------------------------------------
+    def test_stock_race_reports_committed_stock_after_rollback(self):
+        real_update = QuerySet.update
+        calls = {"n": 0}
+
+        def flaky_update(queryset, **kwargs):
+            calls["n"] += 1
+            if calls["n"] == 2:  # simulate a concurrent sale on the second line
+                return 0
+            return real_update(queryset, **kwargs)
+
+        with patch.object(QuerySet, "update", flaky_update):
+            res = self.place(items=[self.line(self.cold, 1), self.line(self.instant, 1)])
+        self.assertEqual(res.status_code, 409)
+        cart = {line["product_id"]: line for line in res.json()["cart"]["lines"]}
+        self.assertEqual(cart[self.cold.id]["stock"], 5)      # rolled back, not 4
+        self.assertEqual(cart[self.instant.id]["stock"], 9)
+        self.assertEqual(Order.objects.count(), 0)
+        self.assertEqual(self.stock(self.cold), 5)
+
     def test_one_bad_line_saves_nothing(self):
         res = self.place(items=[self.line(self.cold, 1), self.line(self.instant, 99)])
         self.assertEqual(res.status_code, 409)
@@ -340,3 +390,27 @@ class CheckoutApiTests(APITestCase):
         self.assertEqual(OrderItem.objects.count(), 0)
         self.assertEqual(self.stock(self.cold), 5)      # stock deduction undone too
         self.assertEqual(self.stock(self.instant), 9)
+
+
+class ThrottleTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+
+    def test_public_endpoints_reject_requests_over_the_limit(self):
+        rates = {"orders": "2/hour", "cart": "1/min"}
+        with patch.object(ScopedRateThrottle, "THROTTLE_RATES", rates):
+            statuses = [
+                self.client.post("/api/orders/", {}, format="json").status_code
+                for _ in range(3)
+            ]
+            self.assertEqual(statuses[:2], [400, 400])  # invalid bodies still count
+            self.assertEqual(statuses[2], 429)
+
+            self.assertEqual(
+                self.client.post("/api/cart/validate/", {"items": []}, format="json").status_code,
+                200,
+            )
+            self.assertEqual(
+                self.client.post("/api/cart/validate/", {"items": []}, format="json").status_code,
+                429,
+            )

@@ -6,4 +6,7 @@ __pycache__/
 *.pyc
 node_modules/
 dist/
+staticfiles/
 .vscode/
+.claude/settings.local.json
+.claude/settings.local.json

@@ -4,7 +4,7 @@ import { api } from "../../api/client.js";
 import { useAsync } from "../../api/useAsync.js";
 import { useCart } from "../../components/CartProvider.jsx";
 import { EmptyState, ErrorBox, Loading } from "../../components/Feedback.jsx";
-import { PAYMENT_METHODS, validateCheckout } from "../../utils/checkout.js";
+import { PAYMENT_METHODS, newCheckoutReference, validateCheckout } from "../../utils/checkout.js";
 import { saveLastOrder } from "../../utils/lastOrder.js";
 import { formatPHP } from "../../utils/money.js";
 
@@ -53,6 +53,7 @@ export default function Checkout() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [checkoutReference] = useState(newCheckoutReference); // stable idempotency key
   const submitting = useRef(false); // blocks a second submit even before React re-renders
 
   if (items.length === 0) {
@@ -94,6 +95,7 @@ export default function Checkout() {
     setProblems([]);
     try {
       const order = await api.placeOrder({
+        client_reference: checkoutReference,
         customer_name: values.customer_name.trim(),
         email: values.email.trim(),
         contact_number: values.contact_number.trim(),
@@ -114,6 +116,8 @@ export default function Checkout() {
         setProblems(error.data.problems.map((p) => problemText(p, nameOf)));
         setReviewCart(error.data.cart); // show the updated order; the customer must submit again
         setFormError("");
+      } else if (error.status === 429) {
+        setFormError("Too many checkout attempts. Please wait a moment and try again.");
       } else if (error.status === 400 && error.data && typeof error.data === "object") {
         const fieldErrors = {};
         for (const [key, value] of Object.entries(error.data)) {

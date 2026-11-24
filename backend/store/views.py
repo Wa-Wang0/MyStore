@@ -5,15 +5,14 @@ explicitly opt in with AllowAny. Inactive products are filtered out at the
 queryset level, so they disappear from lists AND return 404 on a direct URL.
 """
 from django.db.models import Count, Q
-from rest_framework import generics
+from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import Category, Product
-from rest_framework import status
-
 from .serializers import CategorySerializer, CheckoutSerializer, OrderSerializer, ProductSerializer
 from .services import CartChanged, place_order, validate_cart
 
@@ -100,6 +99,8 @@ class CartValidateView(APIView):
     """
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "cart"
 
     def post(self, request):
         items = request.data.get("items") if hasattr(request.data, "get") else None
@@ -107,15 +108,21 @@ class CartValidateView(APIView):
 
 
 class OrderCreateView(APIView):
-    """POST /api/orders/  -> 201 order | 400 field errors | 409 cart changed."""
+    """POST /api/orders/  -> 201 order | 200 idempotent replay | 400 field errors
+    | 409 cart changed | 429 throttled."""
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "orders"
 
     def post(self, request):
         serializer = CheckoutSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)  # 400 with per-field messages
         try:
-            order = place_order(serializer.validated_data)
+            order, created = place_order(serializer.validated_data)
         except CartChanged as changed:
             return Response(changed.payload, status=status.HTTP_409_CONFLICT)
-        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+        return Response(
+            OrderSerializer(order).data,
+            status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
+        )

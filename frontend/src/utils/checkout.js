@@ -7,6 +7,23 @@ export const PAYMENT_METHODS = ["Cash on Delivery", "E-Wallet", "Bank Transfer"]
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_CHARS = /^[0-9+()\-.\s]+$/;
 
+/**
+ * One idempotency key per checkout attempt. If the response is lost and the
+ * customer submits again, Django returns the order that already exists instead
+ * of creating a duplicate and deducting stock twice.
+ */
+export function newCheckoutReference() {
+  try {
+    if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
+  } catch {
+    /* fall through to the manual UUID below */
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (char) => {
+    const random = Math.floor(Math.random() * 16);
+    return (char === "x" ? random : (random & 0x3) | 0x8).toString(16);
+  });
+}
+
 export function validateCheckout(values) {
   const errors = {};
   const phone = values.contact_number.trim();

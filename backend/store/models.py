@@ -60,6 +60,9 @@ class Order(models.Model):
         BANK = "Bank Transfer"
 
     order_number = models.CharField(max_length=30, unique=True)
+    # Client-generated idempotency key. A replayed checkout returns this order
+    # instead of creating a duplicate. Optional for backwards compatibility.
+    client_reference = models.UUIDField(null=True, blank=True, unique=True, editable=False)
     customer_name = models.CharField(max_length=150)
     email = models.EmailField()  # always saved trimmed + lowercase
     contact_number = models.CharField(max_length=30)

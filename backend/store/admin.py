@@ -5,7 +5,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import URLValidator
 from django.db import DatabaseError
-from django.db.models import Count, Q, Sum
+from django.db.models import Count, Max, OuterRef, Q, Subquery, Sum
 from django.db.models.functions import Lower, Trim
 from django.http import Http404
 from django.shortcuts import redirect
@@ -64,25 +64,38 @@ class StoreAdminSite(admin.AdminSite):
     def customers(self, request):
         if not self._can_view_orders(request):
             raise PermissionDenied
-        customers = {}
-        orders = Order.objects.order_by("-created_at", "-id").annotate(
-            normalized_email=Lower(Trim("email")),
-        ).values(
-            "normalized_email", "customer_name", "contact_number", "status", "total_cents",
+        normalized = Lower(Trim("email"))
+        latest = (
+            Order.objects.annotate(normalized_email=normalized)
+            .filter(normalized_email=OuterRef("normalized_email"))
+            .order_by("-created_at", "-id")
         )
-        for order in orders:
-            email = order["normalized_email"]
-            customer = customers.setdefault(email, {
-                "email": email, "name": order["customer_name"], "phone": order["contact_number"],
-                "orders": 0, "completed_cents": 0,
-            })
-            customer["orders"] += 1
-            if order["status"] == Order.Status.COMPLETED:
-                customer["completed_cents"] += order["total_cents"]
-        for customer in customers.values():
-            customer["completed_total"] = pesos(customer["completed_cents"])
+        rows = (
+            Order.objects.annotate(normalized_email=normalized)
+            .values("normalized_email")
+            .annotate(
+                name=Subquery(latest.values("customer_name")[:1]),
+                phone=Subquery(latest.values("contact_number")[:1]),
+                orders=Count("id"),
+                completed_cents=Sum(
+                    "total_cents", filter=Q(status=Order.Status.COMPLETED), default=0
+                ),
+                latest_at=Max("created_at"),
+            )
+            .order_by("-latest_at", "-normalized_email")
+        )
+        customers = [
+            {
+                "email": row["normalized_email"],
+                "name": row["name"],
+                "phone": row["phone"],
+                "orders": row["orders"],
+                "completed_total": pesos(row["completed_cents"]),
+            }
+            for row in rows
+        ]
         return TemplateResponse(request, "store_admin/customers.html", {
-            **self.each_context(request), "title": "Customers", "customers": customers.values(),
+            **self.each_context(request), "title": "Customers", "customers": customers,
         })
 
 

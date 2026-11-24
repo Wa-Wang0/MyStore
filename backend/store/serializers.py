@@ -95,6 +95,10 @@ class CheckoutSerializer(serializers.Serializer):
         error_messages={"invalid_choice": "Choose a payment method.", "required": "Choose a payment method.",
                         "blank": "Choose a payment method."},
     )
+    client_reference = serializers.UUIDField(
+        required=False, allow_null=True,
+        error_messages={"invalid": "Invalid checkout reference."},
+    )
     notes = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
     items = serializers.ListField(
         child=serializers.DictField(), allow_empty=False, max_length=MAX_CART_LINES,

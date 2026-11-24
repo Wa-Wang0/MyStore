@@ -5,7 +5,7 @@ Step 2b: cart validation. Step 3: checkout (place_order). Step 4: status transit
 import secrets
 
 from django.core.exceptions import ValidationError as DjangoValidationError
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
@@ -160,8 +160,46 @@ def _new_order_number():
     raise RuntimeError("Could not generate a unique order number.")
 
 
-@transaction.atomic
+class _StockRace(Exception):
+    """Stock changed between the check and the guarded decrement.
+
+    Raised inside the transaction so it can roll back first; place_order then
+    rebuilds the fresh cart from committed data.
+    """
+
+    def __init__(self, problems, wanted):
+        self.problems = problems
+        self.wanted = wanted
+
+
 def place_order(data):
+    """Place an order and report whether it was newly created.
+
+    Returns (order, created). Replaying the same client_reference returns the
+    original order with created=False and never deducts stock twice.
+    """
+    reference = data.get("client_reference")
+    if reference:
+        existing = Order.objects.filter(client_reference=reference).first()
+        if existing is not None:
+            return existing, False
+
+    try:
+        return _place_order(data), True
+    except _StockRace as race:
+        # The transaction has rolled back, so this cart reflects committed stock.
+        raise CartChanged(race.problems, _fresh_cart(race.wanted)) from None
+    except IntegrityError:
+        # A concurrent request with the same reference won the unique insert.
+        if reference:
+            existing = Order.objects.filter(client_reference=reference).first()
+            if existing is not None:
+                return existing, False
+        raise
+
+
+@transaction.atomic
+def _place_order(data):
     """Save an order. All or nothing.
 
     1. Lock the product rows so nobody else changes stock mid-checkout.
@@ -201,6 +239,7 @@ def place_order(data):
     total_cents = sum(products[pid].price_cents * item["quantity"] for pid, item in wanted.items())
     order = Order.objects.create(
         order_number=_new_order_number(),
+        client_reference=data.get("client_reference"),
         customer_name=data["customer_name"],
         email=data["email"],
         contact_number=data["contact_number"],
@@ -220,9 +259,9 @@ def place_order(data):
         )
         if updated != 1:
             current = Product.objects.values_list("stock", flat=True).get(pk=product_id)
-            raise CartChanged(
+            raise _StockRace(
                 [{"product_id": product_id, "name": product.name, "kind": "exceeds_stock", "stock": current}],
-                _fresh_cart(wanted),
+                wanted,
             )
         OrderItem.objects.create(
             order=order,

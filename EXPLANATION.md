@@ -4,7 +4,7 @@
 
 1. React requests products and categories from Django. The server hides inactive products and returns stock separately so a sold-out product remains visible.
 2. The browser stores product IDs and quantities. Django returns current prices, stock issues, line totals, and the final total for the cart and checkout.
-3. On submission Django validates the customer fields and rechecks the displayed prices, stock, and product availability. A conflict returns the current cart for review. A successful transaction creates a Pending order and its item snapshots and deducts stock together. React clears the cart after receiving the saved order and opens the confirmation.
+3. On submission Django validates the customer fields and rechecks the displayed prices, stock, and product availability. A conflict returns the current cart for review. A successful transaction creates a Pending order and its item snapshots and deducts stock together. Each submission carries a client-generated reference, so retrying after a lost response returns the saved order instead of creating a duplicate. React clears the cart after receiving the saved order and opens the confirmation.
 4. A staff member signs in, manages the catalog, and opens the saved order. Status advances from Pending to Confirmed, Preparing, Shipped, and Completed. Pending or Confirmed can move to Cancelled. Cancellation and stock restoration share one transaction, with an update condition that prevents a second restoration.
 5. The overview counts all products and orders and sums Completed orders for total sales. The customer summary groups orders by trimmed lowercase email, takes the latest name and phone, counts all orders, and sums Completed orders.
 
@@ -21,7 +21,7 @@ Referenced products and categories are protected from deletion. Staff can hide a
 
 ## Limitations
 
-Payment methods are demo selections only. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits can leave its outcome uncertain to the browser. Checkout currently treats another submission as a new order.
+Payment methods are demo selections only. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits is recovered when the browser retries with the same client reference; if that reference is lost (for example after a page reload), a repeat submission can create a second order.
 
 ## Tools and disclosure
 

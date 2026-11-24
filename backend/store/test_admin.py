@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -14,6 +15,9 @@ class StoreAdminTests(TestCase):
             name="Cold Brew", category=cls.category, price_cents=12000, stock=10,
             image_url="/images/placeholder.svg", description="Chilled coffee.",
         )
+
+    def setUp(self):
+        cache.clear()  # order creation is throttled; keep tests independent
 
     def sign_in(self):
         self.client.force_login(self.admin)
