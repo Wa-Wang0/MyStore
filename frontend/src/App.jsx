@@ -7,6 +7,9 @@ import ProductDetail from "./pages/customer/ProductDetail.jsx";
 import Cart from "./pages/customer/Cart.jsx";
 import Checkout from "./pages/customer/Checkout.jsx";
 import OrderConfirmation from "./pages/customer/OrderConfirmation.jsx";
+import About from "./pages/customer/About.jsx";
+import Contact from "./pages/customer/Contact.jsx";
+import Help from "./pages/customer/Help.jsx";
 import NotFound from "./pages/customer/NotFound.jsx";
 
 export default function App() {
@@ -21,6 +24,9 @@ export default function App() {
             <Route path="cart" element={<Cart />} />
             <Route path="checkout" element={<Checkout />} />
             <Route path="order-confirmation" element={<OrderConfirmation />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="help" element={<Help />} />
             <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>

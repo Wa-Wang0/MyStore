@@ -1,7 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ceramic Mug">
-<rect width="400" height="300" fill="#3f6f75"/>
-<circle cx="330" cy="50" r="90" fill="#6a9aa0" opacity="0.45"/>
-<circle cx="40" cy="270" r="110" fill="#6a9aa0" opacity="0.3"/>
-<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff"><tspan x="200" y="150">Ceramic Mug</tspan></text>
-<text x="200" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#fff" opacity="0.8">Merchandise (sample image)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A ceramic mug of coffee">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f1e6"/>
+      <stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+    <linearGradient id="mug" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4d8288"/>
+      <stop offset="0.5" stop-color="#5f979d"/>
+      <stop offset="1" stop-color="#356468"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="170" fill="#3f6f75" opacity="0.10"/>
+  <circle cx="120" cy="530" r="210" fill="#c98a2b" opacity="0.08"/>
+  <ellipse cx="400" cy="466" rx="170" ry="24" fill="#3f2619" opacity="0.12"/>
+
+  <path d="M484 296 c60 0 60 96 0 96" fill="none" stroke="#356468" stroke-width="22" stroke-linecap="round"/>
+  <path d="M484 296 c60 0 60 96 0 96" fill="none" stroke="#5f979d" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+
+  <path d="M310 262 h180 v120 a42 42 0 0 1 -42 42 h-96 a42 42 0 0 1 -42 -42 z" fill="url(#mug)"/>
+  <ellipse cx="400" cy="262" rx="90" ry="20" fill="#5f979d"/>
+  <ellipse cx="400" cy="262" rx="78" ry="14" fill="#3a2418"/>
+  <ellipse cx="378" cy="258" rx="16" ry="5" fill="#6b4633" opacity="0.7"/>
+
+  <circle cx="400" cy="348" r="22" fill="#f9f2e6"/>
+  <path d="M392 341 h16 v8 a8 8 0 0 1 -16 0 z" fill="#356468"/>
+  <path d="M408 343 h4 a4 4 0 0 1 0 8 h-4" fill="none" stroke="#356468" stroke-width="2"/>
+
+  <g stroke="#c9b49b" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.7">
+    <path d="M360 214 c-12 -16 12 -24 0 -40"/>
+    <path d="M400 204 c-12 -16 12 -24 0 -40"/>
+    <path d="M440 214 c-12 -16 12 -24 0 -40"/>
+  </g>
 </svg>

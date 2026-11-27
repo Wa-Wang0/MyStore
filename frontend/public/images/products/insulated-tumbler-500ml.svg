@@ -1,7 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Insulated Tumbler 500ml">
-<rect width="400" height="300" fill="#3f6f75"/>
-<circle cx="330" cy="50" r="90" fill="#6a9aa0" opacity="0.45"/>
-<circle cx="40" cy="270" r="110" fill="#6a9aa0" opacity="0.3"/>
-<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff"><tspan x="200" y="134">Insulated Tumbler</tspan><tspan x="200" y="166">500ml</tspan></text>
-<text x="200" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#fff" opacity="0.8">Merchandise (sample image)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="An insulated tumbler">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f1e6"/>
+      <stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4d8288"/>
+      <stop offset="0.5" stop-color="#5f979d"/>
+      <stop offset="1" stop-color="#356468"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="170" fill="#3f6f75" opacity="0.10"/>
+  <circle cx="120" cy="530" r="210" fill="#c98a2b" opacity="0.08"/>
+  <ellipse cx="400" cy="486" rx="120" ry="20" fill="#3f2619" opacity="0.12"/>
+
+  <rect x="436" y="108" width="16" height="92" rx="8" fill="#b85f1c" transform="rotate(10 444 154)"/>
+  <rect x="356" y="138" width="88" height="30" rx="10" fill="#3f6f75"/>
+  <rect x="364" y="146" width="72" height="8" rx="4" fill="#5f979d"/>
+
+  <path d="M348 170 h104 v240 a30 30 0 0 1 -30 30 h-44 a30 30 0 0 1 -30 -30 z" fill="url(#teal)"/>
+  <rect x="348" y="230" width="104" height="120" fill="#ffffff" opacity="0.08"/>
+  <rect x="362" y="184" width="10" height="240" rx="5" fill="#ffffff" opacity="0.18"/>
+
+  <circle cx="400" cy="282" r="26" fill="#f9f2e6"/>
+  <path d="M389 275 h16 v9 a8 8 0 0 1 -16 0 z" fill="#3f6f75"/>
+  <path d="M405 277 h4 a4 4 0 0 1 0 8 h-4" fill="none" stroke="#3f6f75" stroke-width="2"/>
+  <rect x="366" y="360" width="68" height="10" rx="5" fill="#2f565b"/>
 </svg>

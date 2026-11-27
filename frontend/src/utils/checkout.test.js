@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newCheckoutReference, validateCheckout } from "./checkout.js";
+import { cleanPhoneInput, newCheckoutReference, validateCheckout } from "./checkout.js";
 
 const valid = {
-  customer_name: "Ana Reyes", email: "ana@example.com", contact_number: "0917 123 4567",
+  customer_name: "Ana Reyes", email: "ana@gmail.com", contact_number: "0917 123 4567",
   delivery_address: "12 Mabini St", payment_method: "E-Wallet", notes: "",
 };
 
@@ -18,16 +18,27 @@ test("blank and whitespace-only values are rejected", () => {
   }
 });
 
-test("email format", () => {
-  for (const bad of ["abc", "a@b", "a b@c.com", "@x.com"]) assert.ok(validateCheckout({ ...valid, email: bad }).email, bad);
-  assert.equal(validateCheckout({ ...valid, email: "  ana@example.com " }).email, undefined);
+test("email accepts any normal address, rejects malformed ones", () => {
+  for (const good of ["ana@yahoo.com", "ana@outlook.com.ph", "ana.reyes+shop@example.org", "  ANA@GMAIL.COM "])
+    assert.equal(validateCheckout({ ...valid, email: good }).email, undefined, good);
+  for (const bad of ["abc", "a@b", "a b@c.com", "@x.com", "ana@.com", "ana@@gmail.com", "ana@gmail"])
+    assert.ok(validateCheckout({ ...valid, email: bad }).email, bad);
 });
 
-test("phone: common formats pass, junk fails", () => {
-  for (const good of ["0917 123 4567", "+63 917 123 4567", "(032) 123-4567", "09171234567"])
+test("phone: common formats with 7-15 digits are accepted, junk fails", () => {
+  for (const good of ["0917 123 4567", "0917-123-4567", "09171234567", "+63 917 123 4567",
+                      "+639171234567", "(032) 123-4567", "+1 415 555 0100"])
     assert.equal(validateCheckout({ ...valid, contact_number: good }).contact_number, undefined, good);
-  for (const bad of ["abc", "12345", "0917-ABC-1234"])
+  for (const bad of ["abc", "12345", "0917-ABC-1234", "12", "123456", "+", "++63 917 123 4567"])
     assert.ok(validateCheckout({ ...valid, contact_number: bad }).contact_number, bad);
+});
+
+test("phone input keeps common formatting and caps length", () => {
+  assert.equal(cleanPhoneInput("abc0917 123 4567"), "0917 123 4567");
+  assert.equal(cleanPhoneInput("+63 917 123 4567"), "+63 917 123 4567");
+  assert.equal(cleanPhoneInput("09+17"), "0917");
+  assert.equal(cleanPhoneInput("abc"), "");
+  assert.equal(cleanPhoneInput("1".repeat(30)).length, 20);
 });
 
 test("payment method must be one of the three", () => {

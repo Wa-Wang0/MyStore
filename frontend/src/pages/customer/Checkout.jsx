@@ -4,7 +4,9 @@ import { api } from "../../api/client.js";
 import { useAsync } from "../../api/useAsync.js";
 import { useCart } from "../../components/CartProvider.jsx";
 import { EmptyState, ErrorBox, Loading } from "../../components/Feedback.jsx";
-import { PAYMENT_METHODS, newCheckoutReference, validateCheckout } from "../../utils/checkout.js";
+import Toast from "../../components/Toast.jsx";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
+import { PAYMENT_METHODS, cleanPhoneInput, newCheckoutReference, validateCheckout } from "../../utils/checkout.js";
 import { saveLastOrder } from "../../utils/lastOrder.js";
 import { formatPHP } from "../../utils/money.js";
 
@@ -41,6 +43,7 @@ function TextField({ id, label, error, multiline = false, ...props }) {
 }
 
 export default function Checkout() {
+  useDocumentTitle("Checkout");
   const { items, clearCart } = useCart();
   const navigate = useNavigate();
   const itemsKey = JSON.stringify(items);
@@ -140,13 +143,13 @@ export default function Checkout() {
   return (
     <section aria-labelledby="checkout-title">
       <h1 id="checkout-title">Checkout</h1>
+      <p className="breadcrumb"><Link to="/cart">&larr; Back to cart</Link></p>
 
-      {problems.length > 0 && (
-        <div className="banner banner-warning" role="alert">
-          <strong>Your order changed. Please review it before submitting again.</strong>
-          <ul>{problems.map((text, i) => <li key={i}>{text}</li>)}</ul>
-        </div>
-      )}
+      <Toast open={problems.length > 0} title="Price or availability changed"
+        onClose={() => setProblems([])}>
+        <ul>{problems.map((text, i) => <li key={i}>{text}</li>)}</ul>
+        <p>Your total was updated below. Review it, then place the order again.</p>
+      </Toast>
 
       <div className="checkout-grid">
         <section className="panel summary" aria-labelledby="summary-title">
@@ -182,10 +185,14 @@ export default function Checkout() {
           <h2 id="details-title">Your details</h2>
           <TextField id="customer_name" label="Full name" type="text" autoComplete="name" value={values.customer_name}
             onChange={(e) => setField("customer_name", e.target.value)} error={errors.customer_name} />
-          <TextField id="email" label="Email address" type="email" autoComplete="email" value={values.email}
+          <TextField id="email" label="Email address" type="email" autoComplete="email" inputMode="email"
+            placeholder="you@gmail.com" value={values.email}
             onChange={(e) => setField("email", e.target.value)} error={errors.email} />
-          <TextField id="contact_number" label="Contact number" type="tel" autoComplete="tel" value={values.contact_number}
-            onChange={(e) => setField("contact_number", e.target.value)} error={errors.contact_number} />
+          <TextField id="contact_number" label="Contact number" type="tel" autoComplete="tel"
+            inputMode="tel" placeholder="0917 123 4567" maxLength={20}
+            value={values.contact_number}
+            onChange={(e) => setField("contact_number", cleanPhoneInput(e.target.value))}
+            error={errors.contact_number} />
           <TextField id="delivery_address" label="Delivery address" type="text" autoComplete="street-address" value={values.delivery_address}
             onChange={(e) => setField("delivery_address", e.target.value)} error={errors.delivery_address} />
 
@@ -210,7 +217,6 @@ export default function Checkout() {
           <button type="submit" className="btn btn-primary btn-large btn-block" disabled={saving || !cart.can_checkout}>
             {label}
           </button>
-          <p className="hint"><Link to="/cart">&larr; Back to cart</Link></p>
         </form>
       </div>
     </section>

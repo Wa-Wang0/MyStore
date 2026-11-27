@@ -1,7 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Butter Croissant">
-<rect width="400" height="300" fill="#c98a2b"/>
-<circle cx="330" cy="50" r="90" fill="#e6b45c" opacity="0.45"/>
-<circle cx="40" cy="270" r="110" fill="#e6b45c" opacity="0.3"/>
-<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff"><tspan x="200" y="150">Butter Croissant</tspan></text>
-<text x="200" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#fff" opacity="0.8">Pastries (sample image)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A butter croissant">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f1e6"/>
+      <stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+    <linearGradient id="pastry" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2c97e"/>
+      <stop offset="1" stop-color="#d99a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="170" fill="#c98a2b" opacity="0.10"/>
+  <circle cx="120" cy="530" r="210" fill="#7a4a2e" opacity="0.08"/>
+  <ellipse cx="400" cy="452" rx="210" ry="26" fill="#3f2619" opacity="0.12"/>
+
+  <g fill="url(#pastry)" stroke="#b9741f" stroke-width="3">
+    <ellipse cx="298" cy="360" rx="48" ry="34" transform="rotate(-32 298 360)"/>
+    <ellipse cx="345" cy="328" rx="52" ry="38" transform="rotate(-16 345 328)"/>
+    <ellipse cx="400" cy="316" rx="56" ry="42"/>
+    <ellipse cx="455" cy="328" rx="52" ry="38" transform="rotate(16 455 328)"/>
+    <ellipse cx="502" cy="360" rx="48" ry="34" transform="rotate(32 502 360)"/>
+  </g>
+  <g stroke="#a86a1a" stroke-width="3" opacity="0.5" fill="none">
+    <path d="M318 336 q20 18 10 40"/>
+    <path d="M370 310 q16 24 4 52"/>
+    <path d="M430 310 q-16 24 -4 52"/>
+    <path d="M482 336 q-20 18 -10 40"/>
+  </g>
+  <g fill="#fff6e2" opacity="0.7">
+    <circle cx="340" cy="336" r="3"/>
+    <circle cx="392" cy="310" r="3"/>
+    <circle cx="452" cy="320" r="3"/>
+    <circle cx="486" cy="352" r="3"/>
+  </g>
 </svg>

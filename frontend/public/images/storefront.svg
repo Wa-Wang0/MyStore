@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="Illustration of the Kubo Corner storefront">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbf3e7"/>
+      <stop offset="1" stop-color="#ecdcc7"/>
+    </linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6ecdd"/>
+      <stop offset="1" stop-color="#e9dac2"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9b8"/>
+      <stop offset="1" stop-color="#f3c97a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="660" cy="120" r="150" fill="#f0c9a6" opacity="0.35"/>
+  <circle cx="120" cy="500" r="200" fill="#7a4a2e" opacity="0.08"/>
+  <rect y="470" width="800" height="130" fill="#e4d3b8"/>
+  <ellipse cx="400" cy="486" rx="330" ry="26" fill="#3f2619" opacity="0.10"/>
+
+  <!-- roof -->
+  <path d="M180 258 L400 160 L620 258 Z" fill="#8a5a3c"/>
+  <path d="M180 258 L400 160 L620 258" fill="none" stroke="#6b4633" stroke-width="8" stroke-linejoin="round"/>
+  <g stroke="#6b4633" stroke-width="3" opacity="0.45">
+    <path d="M230 240 L400 166 L570 240"/>
+    <path d="M270 224 L400 172 L530 224"/>
+  </g>
+
+  <!-- building -->
+  <rect x="210" y="258" width="380" height="220" rx="10" fill="url(#wall)"/>
+  <rect x="210" y="258" width="380" height="220" rx="10" fill="none" stroke="#c9b08d" stroke-width="4"/>
+
+  <!-- awning -->
+  <g>
+    <path d="M214 300 h372 l-18 42 h-336 z" fill="#b85f1c"/>
+    <g fill="#f6ecdd">
+      <path d="M246 300 h36 l-6 42 h-40 z"/>
+      <path d="M318 300 h36 l-6 42 h-40 z"/>
+      <path d="M390 300 h36 l-6 42 h-40 z"/>
+      <path d="M462 300 h36 l-6 42 h-40 z"/>
+      <path d="M534 300 h36 l-6 42 h-40 z"/>
+    </g>
+  </g>
+
+  <!-- sign -->
+  <rect x="320" y="312" width="160" height="42" rx="8" fill="#4a2f21"/>
+  <text x="400" y="339" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" letter-spacing="2" fill="#f6ecdd">KUBO CORNER</text>
+
+  <!-- door -->
+  <rect x="362" y="372" width="76" height="106" rx="6" fill="#6b4633"/>
+  <rect x="372" y="382" width="56" height="52" rx="4" fill="url(#glow)"/>
+  <circle cx="428" cy="432" r="4" fill="#f6ecdd"/>
+
+  <!-- windows -->
+  <g>
+    <rect x="244" y="372" width="84" height="70" rx="6" fill="url(#glow)" stroke="#c9b08d" stroke-width="5"/>
+    <path d="M286 372 v70 M244 407 h84" stroke="#c9b08d" stroke-width="4"/>
+    <rect x="472" y="372" width="84" height="70" rx="6" fill="url(#glow)" stroke="#c9b08d" stroke-width="5"/>
+    <path d="M514 372 v70 M472 407 h84" stroke="#c9b08d" stroke-width="4"/>
+  </g>
+
+  <!-- plants -->
+  <g>
+    <rect x="200" y="452" width="46" height="34" rx="6" fill="#b85f1c"/>
+    <path d="M223 452 c-26 -30 2 -52 2 -52 c0 0 26 22 0 52" fill="#6f8a5b"/>
+    <path d="M223 452 c-18 -14 -30 -10 -30 -10 c0 0 12 18 30 10" fill="#5c7749"/>
+    <path d="M223 452 c18 -14 30 -10 30 -10 c0 0 -12 18 -30 10" fill="#7c9665"/>
+  </g>
+  <g>
+    <rect x="556" y="452" width="46" height="34" rx="6" fill="#b85f1c"/>
+    <path d="M579 452 c-26 -30 2 -52 2 -52 c0 0 26 22 0 52" fill="#6f8a5b"/>
+    <path d="M579 452 c-18 -14 -30 -10 -30 -10 c0 0 12 18 30 10" fill="#5c7749"/>
+    <path d="M579 452 c18 -14 30 -10 30 -10 c0 0 -12 18 -30 10" fill="#7c9665"/>
+  </g>
+
+  <!-- table with cup -->
+  <g>
+    <rect x="628" y="404" width="92" height="8" rx="4" fill="#6b4633"/>
+    <rect x="640" y="412" width="8" height="42" fill="#6b4633"/>
+    <rect x="700" y="412" width="8" height="42" fill="#6b4633"/>
+    <path d="M652 380 h30 v16 a10 10 0 0 1 -10 10 h-10 a10 10 0 0 1 -10 -10 z" fill="#f6ecdd"/>
+    <path d="M682 384 c10 0 10 14 0 14" fill="none" stroke="#f6ecdd" stroke-width="4"/>
+    <ellipse cx="667" cy="380" rx="15" ry="4" fill="#6b4633"/>
+  </g>
+</svg>

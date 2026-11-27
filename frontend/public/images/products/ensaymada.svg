@@ -1,7 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Ensaymada">
-<rect width="400" height="300" fill="#c98a2b"/>
-<circle cx="330" cy="50" r="90" fill="#e6b45c" opacity="0.45"/>
-<circle cx="40" cy="270" r="110" fill="#e6b45c" opacity="0.3"/>
-<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff"><tspan x="200" y="150">Ensaymada</tspan></text>
-<text x="200" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#fff" opacity="0.8">Pastries (sample image)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A cheese-topped ensaymada bun">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f1e6"/>
+      <stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+    <linearGradient id="bun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2c97e"/>
+      <stop offset="1" stop-color="#d99a3f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="170" fill="#c98a2b" opacity="0.10"/>
+  <circle cx="120" cy="530" r="210" fill="#7a4a2e" opacity="0.08"/>
+  <ellipse cx="400" cy="470" rx="180" ry="26" fill="#3f2619" opacity="0.12"/>
+
+  <circle cx="400" cy="330" r="128" fill="url(#bun)"/>
+  <path d="M400 330 c0 -16 16 -28 34 -28 c26 0 46 22 46 50 c0 34 -30 60 -68 60 c-46 0 -82 -38 -82 -86 c0 -56 46 -100 104 -100" fill="none" stroke="#b9741f" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+
+  <g fill="#fff3cf">
+    <rect x="352" y="238" width="30" height="10" rx="5" transform="rotate(-24 367 243)"/>
+    <rect x="392" y="224" width="34" height="10" rx="5" transform="rotate(-6 409 229)"/>
+    <rect x="432" y="236" width="30" height="10" rx="5" transform="rotate(18 447 241)"/>
+    <rect x="366" y="270" width="28" height="9" rx="4" transform="rotate(-40 380 274)"/>
+    <rect x="418" y="266" width="28" height="9" rx="4" transform="rotate(36 432 270)"/>
+    <rect x="386" y="292" width="26" height="8" rx="4" transform="rotate(4 399 296)"/>
+  </g>
+
+  <g fill="#ffffff" opacity="0.8">
+    <circle cx="340" cy="300" r="3"/>
+    <circle cx="458" cy="312" r="3"/>
+    <circle cx="374" cy="360" r="3"/>
+    <circle cx="436" cy="356" r="3"/>
+    <circle cx="400" cy="404" r="3"/>
+  </g>
 </svg>

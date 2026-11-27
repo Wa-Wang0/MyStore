@@ -1,9 +1,11 @@
 import { Link, useLocation } from "react-router-dom";
 import { EmptyState } from "../../components/Feedback.jsx";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
 import { loadLastOrder } from "../../utils/lastOrder.js";
 import { formatPHP } from "../../utils/money.js";
 
 export default function OrderConfirmation() {
+  useDocumentTitle("Order confirmation");
   const location = useLocation();
   const order = location.state?.order ?? loadLastOrder();
 

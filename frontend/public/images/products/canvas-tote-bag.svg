@@ -1,7 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Canvas Tote Bag">
-<rect width="400" height="300" fill="#3f6f75"/>
-<circle cx="330" cy="50" r="90" fill="#6a9aa0" opacity="0.45"/>
-<circle cx="40" cy="270" r="110" fill="#6a9aa0" opacity="0.3"/>
-<text text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="700" fill="#fff"><tspan x="200" y="150">Canvas Tote Bag</tspan></text>
-<text x="200" y="278" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#fff" opacity="0.8">Merchandise (sample image)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A canvas tote bag">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f9f1e6"/>
+      <stop offset="1" stop-color="#edddc8"/>
+    </linearGradient>
+    <linearGradient id="canvas" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f0e4c9"/>
+      <stop offset="0.5" stop-color="#e8d9b8"/>
+      <stop offset="1" stop-color="#d4c19c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="660" cy="110" r="170" fill="#3f6f75" opacity="0.10"/>
+  <circle cx="120" cy="530" r="210" fill="#c98a2b" opacity="0.08"/>
+  <ellipse cx="400" cy="486" rx="160" ry="22" fill="#3f2619" opacity="0.12"/>
+
+  <path d="M330 262 c0 -54 30 -76 70 -76 s70 22 70 76" fill="none" stroke="#cbb98f" stroke-width="14"/>
+  <rect x="300" y="252" width="200" height="210" rx="12" fill="url(#canvas)"/>
+  <rect x="300" y="252" width="200" height="30" fill="#d9c8a8"/>
+  <rect x="314" y="266" width="172" height="182" rx="8" fill="none" stroke="#b9a47f" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+
+  <circle cx="400" cy="348" r="40" fill="#4a2f21"/>
+  <path d="M386 338 h20 v11 a10 10 0 0 1 -20 0 z" fill="#f9f2e6"/>
+  <path d="M406 341 h5 a5 5 0 0 1 0 10 h-5" fill="none" stroke="#f9f2e6" stroke-width="2.5"/>
+  <text x="400" y="414" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="14" letter-spacing="3" fill="#4a2f21">KUBO</text>
 </svg>

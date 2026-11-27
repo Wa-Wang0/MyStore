@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { api } from "../../api/client.js";
 import { useAsync } from "../../api/useAsync.js";
 import { useCart } from "../../components/CartProvider.jsx";
-import { EmptyState, ErrorBox, Loading } from "../../components/Feedback.jsx";
+import { EmptyState, ErrorBox } from "../../components/Feedback.jsx";
 import ProductImage from "../../components/ProductImage.jsx";
 import QuantityInput from "../../components/QuantityInput.jsx";
+import { CartSkeleton } from "../../components/Skeletons.jsx";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
 import { formatPHP } from "../../utils/money.js";
 
 const ISSUE_TEXT = {
@@ -15,6 +17,7 @@ const ISSUE_TEXT = {
 };
 
 export default function Cart() {
+  useDocumentTitle("Your cart");
   const { items, setQuantity, removeItem } = useCart();
   const itemsKey = JSON.stringify(items);
 
@@ -32,7 +35,14 @@ export default function Cart() {
       </EmptyState>
     );
   }
-  if (check.loading && !check.data) return <Loading label="Checking your cart..." />;
+  if (check.loading && !check.data) {
+    return (
+      <section aria-labelledby="cart-title">
+        <h1 id="cart-title">Your cart</h1>
+        <CartSkeleton />
+      </section>
+    );
+  }
   if (check.error) return <ErrorBox error={check.error} onRetry={check.reload} />;
   if (!check.data) return null;
 
@@ -86,6 +96,7 @@ export default function Cart() {
 
       <dl className="totals">
         <div><dt>Subtotal</dt><dd>{formatPHP(subtotal)}</dd></div>
+        <div><dt>Delivery</dt><dd className="muted">Free · local</dd></div>
         <div className="totals-grand"><dt>Total</dt><dd>{formatPHP(total)}</dd></div>
       </dl>
 

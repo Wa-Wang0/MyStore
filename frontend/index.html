@@ -3,7 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      try {
+        var theme = localStorage.getItem("kubo-theme");
+        if (theme !== "dark" && theme !== "light") {
+          theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="theme-color" content="#4a2f21" />
+    <meta
+      name="description"
+      content="Kubo Corner is a small-batch coffee and bakery store. Shop beans, cold brew, pastries, tea and merchandise with same-day local delivery."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kubo Corner | Coffee & Pantry" />
+    <meta
+      property="og:description"
+      content="Small-batch coffee, freshly baked pastries and pantry extras, delivered locally."
+    />
+    <meta property="og:image" content="/images/hero.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <title>Kubo Corner | Coffee &amp; Pantry</title>
   </head>
   <body>

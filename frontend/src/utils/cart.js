@@ -64,8 +64,8 @@ export function addToItems(items, productId, quantity, stock) {
   if (inCart + quantity > stock) {
     const message =
       inCart >= stock
-        ? `Only ${stock} in stock, and you already have all of them in your cart.`
-        : `Only ${stock} in stock. You already have ${inCart} in your cart.`;
+        ? `Only ${stock} available, and you already have all of them in your cart.`
+        : `Only ${stock} available. You already have ${inCart} in your cart.`;
     return { items, error: message };
   }
   const next = existing

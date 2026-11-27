@@ -1,12 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../../api/client.js";
 import { useAsync } from "../../api/useAsync.js";
 import { useCart } from "../../components/CartProvider.jsx";
-import { EmptyState, ErrorBox, Loading } from "../../components/Feedback.jsx";
+import { EmptyState, ErrorBox } from "../../components/Feedback.jsx";
 import ProductCard from "../../components/ProductCard.jsx";
 import ProductImage from "../../components/ProductImage.jsx";
 import QuantityInput from "../../components/QuantityInput.jsx";
+import { DetailSkeleton } from "../../components/Skeletons.jsx";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
+import { flyToCart } from "../../utils/flyToCart.js";
 import { formatPHP } from "../../utils/money.js";
 
 function NotAvailable() {
@@ -25,8 +28,10 @@ export default function ProductDetail() {
     () => (validId ? api.product(id) : Promise.reject(Object.assign(new Error("Invalid id"), { status: 404 }))),
     [id]
   );
+  useDocumentTitle(product ? product.name : "Product");
 
   const { addItem } = useCart();
+  const imageRef = useRef(null);
   const [qty, setQty] = useState(1); // last valid quantity
   const [qtyValid, setQtyValid] = useState(true); // false while the typed text is invalid
   const [message, setMessage] = useState(null);
@@ -37,30 +42,51 @@ export default function ProductDetail() {
     setMessage(null);
   }, [id]);
 
-  if (loading && !product) return <Loading label="Loading product..." />;
+  if (loading && !product) return <DetailSkeleton />;
   if (error?.status === 404) return <NotAvailable />;
   if (error) return <ErrorBox error={error} onRetry={reload} />;
   if (!product) return null;
 
   const outOfStock = product.is_out_of_stock;
 
-  function handleAdd() {
+  function handleAdd(event) {
     const problem = addItem(product.id, qty, product.stock);
-    setMessage(problem ? { type: "error", text: problem } : { type: "ok", text: `Added ${qty} to your cart.` });
+    if (problem) {
+      setMessage({ type: "error", text: problem });
+      return;
+    }
+    setMessage({ type: "ok", text: `Added ${qty} to your cart.` });
+    flyToCart({
+      rect: imageRef.current?.getBoundingClientRect(),
+      source: imageRef.current,
+      point: { x: event.clientX, y: event.clientY },
+      imageSrc: product.image_url,
+    });
   }
 
   return (
     <>
       <p className="breadcrumb"><Link to="/products">&larr; Back to shop</Link></p>
       <article className="detail">
-        <ProductImage className="detail-image" src={product.image_url} alt={product.name} />
+        <div className="detail-media" ref={imageRef}>
+          <ProductImage className="detail-image" src={product.image_url} alt={product.name} />
+        </div>
         <div className="detail-info">
           <p className="card-category">{product.category.name}</p>
           <h1>{product.name}</h1>
           <p className="detail-price">{formatPHP(product.price_cents)}</p>
           <p className="detail-description">{product.description}</p>
           <p className="detail-stock">
-            {outOfStock ? <span className="badge badge-out">Out of Stock</span> : <>Available stock: <strong>{product.stock}</strong></>}
+            {outOfStock ? (
+              <span className="badge badge-out">Out of Stock</span>
+            ) : (
+              <>
+                {product.stock <= 5
+                  ? <strong>Only {product.stock} left</strong>
+                  : <strong>{product.stock} in stock</strong>}
+                <span className="muted"> · made fresh</span>
+              </>
+            )}
           </p>
 
           {!outOfStock && (
@@ -79,7 +105,7 @@ export default function ProductDetail() {
 
           <button type="button" className="btn btn-primary btn-large" onClick={handleAdd}
             disabled={outOfStock || !qtyValid}>
-            Add to Cart
+            Add to cart
           </button>
 
           <p className={`card-message ${message?.type === "error" ? "is-error" : "is-ok"}`} role="status" aria-live="polite">

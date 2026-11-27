@@ -25,7 +25,7 @@ test("adding the same product merges into one row", () => {
 test("cannot exceed stock, including what is already in the cart", () => {
   const start = [{ productId: 1, quantity: 4 }];
   const result = addToItems(start, 1, 2, 5);
-  assert.match(result.error, /Only 5 in stock/);
+  assert.match(result.error, /Only 5 available/);
   assert.deepEqual(result.items, start); // unchanged
 });
 
