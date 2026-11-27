@@ -20,3 +20,6 @@ ASSESSMENT_BRIEF.md
 
 # Reference screenshots that contain real test data; keep locally only
 evidence/screenshot-*.png
+
+# Personal submission email draft; keep locally only
+submission.md

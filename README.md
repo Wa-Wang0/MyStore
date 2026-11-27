@@ -71,7 +71,7 @@ A category has many products. An order has one or more order items, each linked 
 - Backend suite from `backend` using `.\.venv\Scripts\python.exe manage.py test` (55 tests).
 - Frontend suite and build from `frontend` using `npm.cmd test` (22 tests) and `npm.cmd run build`.
 - [Acceptance test log](TEST_LOG.md)
-- [Demo video (Google Drive, 4:36)](https://drive.google.com/file/d/1ETdd6Z5I6NB07q_EJiSbdbDU-ZlEn4tE/view?usp=drivesdk)
+- [Demo video (Google Drive, 3:36)](https://drive.google.com/file/d/1ETdd6Z5I6NB07q_EJiSbdbDU-ZlEn4tE/view?usp=drivesdk)
 - Screenshots regenerated on November 26, 2026 with Microsoft Edge (Chromium): [storefront](evidence/desktop-storefront.png), [confirmation](evidence/desktop-confirmation.png), and [admin overview](evidence/desktop-admin.png) at desktop width; [shop](evidence/mobile-storefront.png), [checkout](evidence/mobile-checkout.png), and [admin order details](evidence/mobile-admin-order.png) at mobile width. All screenshots use fictional demo customers; the demo video was recorded in Brave (Chromium).
 
 ## Known issues and unfinished requirements
