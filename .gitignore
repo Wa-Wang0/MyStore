@@ -8,5 +8,15 @@ node_modules/
 dist/
 staticfiles/
 .vscode/
-.claude/settings.local.json
-.claude/settings.local.json
+.claude/
+.Claude/
+.DS_Store
+
+# Local assistant notes and the company brief (not part of the deliverable)
+AGENTS.md
+CLAUDE.md
+opencode.jsonc
+ASSESSMENT_BRIEF.md
+
+# Reference screenshots that contain real test data; keep locally only
+evidence/screenshot-*.png

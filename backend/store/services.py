@@ -160,6 +160,27 @@ def _new_order_number():
     raise RuntimeError("Could not generate a unique order number.")
 
 
+def _create_order(**fields):
+    """Create an order, retrying if two checkouts pick the same order number.
+
+    The inner atomic() is a savepoint, so a failed insert does not poison the
+    surrounding checkout transaction. A duplicate client_reference is NOT
+    retried: place_order resolves that case by returning the existing order.
+    """
+    last_error = None
+    for _ in range(5):
+        candidate = _new_order_number()
+        try:
+            with transaction.atomic():
+                return Order.objects.create(order_number=candidate, **fields)
+        except IntegrityError as exc:
+            last_error = exc
+            if Order.objects.filter(order_number=candidate).exists():
+                continue
+            raise
+    raise last_error or RuntimeError("Could not create the order after repeated collisions.")
+
+
 class _StockRace(Exception):
     """Stock changed between the check and the guarded decrement.
 
@@ -237,8 +258,7 @@ def _place_order(data):
         raise CartChanged(problems, _fresh_cart(wanted))
 
     total_cents = sum(products[pid].price_cents * item["quantity"] for pid, item in wanted.items())
-    order = Order.objects.create(
-        order_number=_new_order_number(),
+    order = _create_order(
         client_reference=data.get("client_reference"),
         customer_name=data["customer_name"],
         email=data["email"],

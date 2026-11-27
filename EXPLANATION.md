@@ -21,16 +21,17 @@ Referenced products and categories are protected from deletion. Staff can hide a
 
 ## Limitations
 
-Payment methods are demo selections only. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits is recovered when the browser retries with the same client reference; if that reference is lost (for example after a page reload), a repeat submission can create a second order.
+Payment methods are demo selections only. The admin login is simulated demo authentication and is unsuitable for production. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits is recovered when the browser retries with the same client reference; if that reference is lost (for example after a page reload), a repeat submission can create a second order.
 
 ## Tools and disclosure
 
-Used React, React Router, Vite, Django, Django REST Framework, and Django's built-in admin templates as the basis for the staff dashboard. Codex assisted with code review, admin implementation, testing, and documentation. I have also used Claude.ai as my assistant in building this simple e-commerce Webapp(UI flows both admin/customer) and Folder Structure. The captioned demo uses screenshots from the Chrome walkthrough with fictional test records. Bundled illustrations and store contact details are sample content.
+Used React, React Router, Vite, Django, Django REST Framework, and Django's built-in admin templates as the basis for the staff dashboard. Codex assisted with code review, admin implementation, testing, and documentation. Google Gemini assisted with the staff admin theming and UI polish. Claude (Claude.ai and Claude Code) assisted with the customer and admin UI flows, responsive and dark-mode styling, testing, and the folder structure. OpenCode with DeepSeek V4.1 Flash assisted with final code review, testing, and documentation. I reviewed, tested, and can explain the submitted code. The evidence screenshots were captured from the Microsoft Edge (Chromium) walkthrough with fictional test records. Bundled illustrations and store contact details are sample content.
 
 ## Progress record
 
 | Day | Date | Completed | Next | Blockers | Approximate time |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Date unrecorded | Created the project folder and file structure and set up the GitHub repository. | Build the customer storefront and cart. | Unrecorded | Unrecorded |
+| 1 | Date unrecorded | Created the project folder and file structure and set up the GitHub repository. | Build the customer storefront and cart. | Unrecorded | Estimated 4+ hours |
 | 2 | November 21, 2026 | Completed Step 2b customer home, shop, product details, and cart. Tested the cart at 375 px. | Step 3 checkout. | Unrecorded | Estimated 7+ hours |
 | Review and completion | November 23, 2026 | Completed staff catalog management, order status updates, cancellation, and reporting. Verified the connected flow, recorded the acceptance results, and captured desktop and mobile evidence. | Publish the project to GitHub and share repository and demo access with the reviewer. | No blockers in local acceptance testing. | Almost 8 hours |
+| Storefront polish | November 26, 2026 | Refreshed the storefront design, added About, Contact, and Help pages, replaced the product illustrations, branded every admin page, and re-verified the automated suites. | Final review and submission. | None. | Estimated 6+ hours |

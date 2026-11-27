@@ -26,7 +26,7 @@ class StoreAdminSite(admin.AdminSite):
     site_title = "Kubo Corner admin"
     index_title = "Store overview"
     index_template = "store_admin/index.html"
-    site_url = "http://127.0.0.1:5173/"
+    site_url = "http://localhost:5173/"
 
     def index(self, request, extra_context=None):
         can_view_orders = self._can_view_orders(request)
@@ -103,6 +103,9 @@ store_admin = StoreAdminSite(name="store_admin")
 
 
 class CategoryForm(forms.ModelForm):
+    class Media:
+        js = ("store_admin/admin-forms.js",)
+
     class Meta:
         model = Category
         fields = ("name",)
@@ -119,15 +122,20 @@ class CategoryAdmin(admin.ModelAdmin):
     form = CategoryForm
     search_fields = ("name",)
     actions = None
+    delete_confirmation_template = "store_admin/delete_category.html"
 
 
 class ProductForm(forms.ModelForm):
     price_php = forms.DecimalField(
         label="Price (PHP)", min_value=Decimal("0.01"), max_value=Decimal("21474836.47"),
-        max_digits=10, decimal_places=2,
+        max_digits=10, decimal_places=2, widget=forms.NumberInput(attrs={"step": "0.01"}),
+        help_text="Enter 180 for PHP 180.00; the form fills in the centavos.",
     )
     image_url = forms.CharField(label="Image URL or path", max_length=500)
     description = forms.CharField(widget=forms.Textarea)
+
+    class Media:
+        js = ("store_admin/admin-forms.js",)
 
     class Meta:
         model = Product
@@ -195,6 +203,7 @@ class OrderAdmin(admin.ModelAdmin):
     search_fields = ("order_number", "customer_name", "email")
     list_display_links = ("order_number", "details_link")
     actions = None
+    change_list_template = "store_admin/order_change_list.html"
 
     def has_add_permission(self, request):
         return False

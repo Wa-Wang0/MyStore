@@ -22,7 +22,7 @@ class StoreAdminTests(TestCase):
     def sign_in(self):
         self.client.force_login(self.admin)
 
-    def place_order(self, email="buyer@example.test", **details):
+    def place_order(self, email="buyer@gmail.com", **details):
         payload = {
             "customer_name": "Sample Buyer", "email": email, "contact_number": "0917 123 4567",
             "delivery_address": "Sample delivery address", "payment_method": Order.Payment.COD,
@@ -82,10 +82,19 @@ class StoreAdminTests(TestCase):
             self.assertContains(response, label)
         self.assertNotContains(response, "Renamed Coffee")
 
+    def test_order_changelist_empty_state(self):
+        self.sign_in()
+        changelist = reverse("store_admin:store_order_changelist")
+        self.assertContains(self.client.get(changelist), "No orders yet")
+        self.place_order()
+        response = self.client.get(changelist, {"status__exact": Order.Status.PREPARING})
+        self.assertContains(response, "No orders match the current search or filters")
+        self.assertContains(response, "Show all orders")
+
     def test_forward_transitions_and_completed_only_sales(self):
-        first = self.place_order("BUYER@Example.test")
-        self.place_order("buyer@example.test", customer_name="Latest Buyer", contact_number="0918 123 4567")
-        cancelled = self.place_order("other@example.test")
+        first = self.place_order("BUYER@Gmail.com")
+        self.place_order("buyer@gmail.com", customer_name="Latest Buyer", contact_number="0918 123 4567")
+        cancelled = self.place_order("other@gmail.com")
         self.sign_in()
         self.assertContains(self.move_order(first, Order.Status.SHIPPED), "That status change is not allowed.")
         self.assertEqual(first.status, Order.Status.PENDING)
@@ -101,7 +110,7 @@ class StoreAdminTests(TestCase):
             "Completed orders": 1, "Total customers": 2, "Total sales": "PHP 240.00",
         })
         customers = self.client.get(reverse("store_admin:customers"))
-        buyer = next(customer for customer in customers.context["customers"] if customer["email"] == "buyer@example.test")
+        buyer = next(customer for customer in customers.context["customers"] if customer["email"] == "buyer@gmail.com")
         self.assertEqual((buyer["name"], buyer["phone"], buyer["orders"], buyer["completed_total"]),
                          ("Latest Buyer", "0918 123 4567", 2, "PHP 240.00"))
 

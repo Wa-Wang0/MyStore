@@ -64,7 +64,20 @@ class OrderSerializer(serializers.ModelSerializer):
         ]
 
 
-PHONE_CHARS = re.compile(r"^[0-9+()\-.\s]+$")
+# Any normal email address is accepted (name@domain.tld).
+EMAIL = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$")
+
+# Checkout accepts common phone formatting: optional leading + and 7-15 digits.
+# Spaces, dashes, dots and parentheses are ignored before the check.
+PHONE = re.compile(r"^\+?\d{7,15}$")
+
+
+def normalize_phone(value):
+    return re.sub(r"[\s\-().]", "", value)
+
+
+def is_valid_phone(value):
+    return bool(PHONE.match(normalize_phone(value)))
 
 
 class CheckoutSerializer(serializers.Serializer):
@@ -81,7 +94,7 @@ class CheckoutSerializer(serializers.Serializer):
                         "invalid": "Enter a valid email address."},
     )
     contact_number = serializers.CharField(
-        max_length=30,
+        max_length=20,
         error_messages={"blank": "Please enter your contact number.", "required": "Please enter your contact number.",
                         "max_length": "Contact number is too long."},
     )
@@ -107,12 +120,14 @@ class CheckoutSerializer(serializers.Serializer):
     )
 
     def validate_email(self, value):
-        return value.strip().lower()  # normalized: used to count unique customers
+        email = value.strip().lower()  # normalized: used to count unique customers
+        if not EMAIL.match(email):
+            raise serializers.ValidationError("Enter a valid email address, e.g. name@gmail.com.")
+        return email
 
     def validate_contact_number(self, value):
-        digits = sum(ch.isdigit() for ch in value)
-        if not PHONE_CHARS.match(value) or not 7 <= digits <= 15:
+        if not is_valid_phone(value):
             raise serializers.ValidationError(
-                "Enter a valid contact number, e.g. 0917 123 4567 or +63 917 123 4567."
+                "Enter a valid contact number (7–15 digits; formatting is allowed)."
             )
-        return value
+        return value.strip()

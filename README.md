@@ -10,7 +10,7 @@ Kubo Corner is a fictional coffee and pantry store built for the CubeTech Innova
 
 ## Run locally
 
-The acceptance setup uses Python 3.12, Node.js 26, and SQLite.
+The reviewed setup uses Python 3.14 and Node.js 24 with SQLite.
 
 In PowerShell from the repository root, set up and start Django:
 
@@ -36,16 +36,21 @@ npm.cmd run dev
 
 | Screen | Local address |
 | --- | --- |
-| Home | [127.0.0.1:5173](http://127.0.0.1:5173/) |
-| Shop | [127.0.0.1:5173/products](http://127.0.0.1:5173/products) |
-| Cart | [127.0.0.1:5173/cart](http://127.0.0.1:5173/cart) |
-| Checkout | [127.0.0.1:5173/checkout](http://127.0.0.1:5173/checkout) |
+| Home | [localhost:5173](http://localhost:5173/) |
+| Shop | [localhost:5173/products](http://localhost:5173/products) |
+| About | [localhost:5173/about](http://localhost:5173/about) |
+| Contact | [localhost:5173/contact](http://localhost:5173/contact) |
+| Help and policies | [localhost:5173/help](http://localhost:5173/help) |
+| Cart | [localhost:5173/cart](http://localhost:5173/cart) |
+| Checkout | [localhost:5173/checkout](http://localhost:5173/checkout) |
 | Staff dashboard | [127.0.0.1:8000/django-admin/](http://127.0.0.1:8000/django-admin/) |
 | Staff customers | [127.0.0.1:8000/django-admin/customers/](http://127.0.0.1:8000/django-admin/customers/) |
 
-Product detail uses `/products/<id>`. The storefront opens `/order-confirmation` after a successful checkout. Django protects staff pages with session authentication. The seeded username is **`admin`** and password is **`Admin@12345`**. Use these public demo credentials only for local evaluation with fictional data.
+Product detail uses `/products/<id>`. The storefront opens `/order-confirmation` after a successful checkout. Django protects staff pages with session authentication. While `DEBUG=True`, the seeded username is **`admin`** and password is **`Admin@12345`**. Use these public demo credentials only for local evaluation with fictional data. This simulated login is unsuitable for production and must be replaced with real authentication and authorization before any hosted deployment. With `DEBUG=False`, `seed_store` skips the demo admin, so create a real staff account with `manage.py createsuperuser`.
 
-`seed_store` loads 13 products in three categories, including an inactive product and a visible sold-out product. To start the local demo over, run `.\.venv\Scripts\python.exe manage.py seed_store --reset` from `backend`. This deletes all saved orders, products, and categories before reseeding and resets the demo admin password.
+Use `localhost` for the React app. This Vite setup binds to localhost, not `127.0.0.1`, so the table above uses `localhost:5173`.
+
+`seed_store` loads 14 products in four categories, including an inactive product and a visible sold-out product. To start the local demo over, run `.\.venv\Scripts\python.exe manage.py seed_store --reset` from `backend`. This deletes all saved orders, products, and categories before reseeding and resets the demo admin password.
 
 ## API and data model
 
@@ -63,9 +68,15 @@ A category has many products. An order has one or more order items, each linked 
 
 ## Checks and evidence
 
-- Backend suite from `backend` using `.\.venv\Scripts\python.exe manage.py test`.
-- Frontend suite and build from `frontend` using `npm.cmd test` and `npm.cmd run build`.
+- Backend suite from `backend` using `.\.venv\Scripts\python.exe manage.py test` (55 tests).
+- Frontend suite and build from `frontend` using `npm.cmd test` (22 tests) and `npm.cmd run build`.
 - [Acceptance test log](TEST_LOG.md)
-- [Demo video, 3 minutes 16 seconds](evidence/kubocorner-demo.mp4)
-- Desktop screenshots for the [storefront](evidence/desktop-storefront.png), [confirmation](evidence/desktop-confirmation.png), and [admin overview](evidence/desktop-admin.png).
-- Mobile screenshots for the [shop](evidence/mobile-storefront.png), [checkout](evidence/mobile-checkout.png), and [admin order details](evidence/mobile-admin-order.png).
+- [Demo video (Google Drive, 4:32)](https://drive.google.com/file/d/1ETdd6Z5I6NB07q_EJiSbdbDU-ZlEn4tE/view?usp=drivesdk)
+- Screenshots regenerated on November 26, 2026 with Microsoft Edge (Chromium): [storefront](evidence/desktop-storefront.png), [confirmation](evidence/desktop-confirmation.png), and [admin overview](evidence/desktop-admin.png) at desktop width; [shop](evidence/mobile-storefront.png), [checkout](evidence/mobile-checkout.png), and [admin order details](evidence/mobile-admin-order.png) at mobile width. All screenshots use fictional demo customers; the demo video was recorded in Brave (Chromium).
+
+## Known issues and unfinished requirements
+
+- This is a local assessment demo with fictional data. The admin login is simulated and unsuitable for production; a hosted deployment would need real authentication, authorization, and HTTPS.
+- Payment methods are selections only. There is no real payment, shipping, tax, refund, or customer-account flow.
+- SQLite is the supported review setup. The optional MySQL configuration is not part of the acceptance run.
+- The demo video is hosted externally on [Google Drive](https://drive.google.com/file/d/1ETdd6Z5I6NB07q_EJiSbdbDU-ZlEn4tE/view?usp=drivesdk) rather than stored in this repository.

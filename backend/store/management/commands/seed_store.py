@@ -5,6 +5,7 @@
 
 Money is in integer centavos: 12000 = PHP 120.00.
 """
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -14,7 +15,7 @@ from store.models import Category, Order, OrderItem, Product
 DEMO_ADMIN_USERNAME = "admin"
 DEMO_ADMIN_PASSWORD = "Admin@12345"  # DEMO ONLY - public, not for production
 
-CATEGORIES = ["Coffee", "Pastries", "Merchandise"]
+CATEGORIES = ["Coffee", "Pastries", "Tea", "Merchandise"]
 
 # (name, category, price_cents, stock, is_active, is_featured, description)
 PRODUCTS = [
@@ -38,6 +39,8 @@ PRODUCTS = [
      "OUT OF STOCK sample: visible, but cannot be added to the cart."),
     ("Butter Croissant", "Pastries", 7500, 15, True, False,
      "Flaky layers, baked fresh daily."),
+    ("Kubo House Milk Tea 350ml", "Tea", 12900, 24, True, False,
+     "Malty black tea with creamy milk. Served chilled."),
     ("Insulated Tumbler 500ml", "Merchandise", 45000, 12, True, False,
      "Keeps drinks hot or cold for hours."),
     ("Canvas Tote Bag", "Merchandise", 19950, 18, True, False,
@@ -100,6 +103,14 @@ class Command(BaseCommand):
         )
 
     def _ensure_admin(self):
+        if not settings.DEBUG:
+            self.stdout.write(
+                self.style.WARNING(
+                    "Skipping the demo admin because DEBUG=False. "
+                    "Create a real staff account with: manage.py createsuperuser"
+                )
+            )
+            return
         User = get_user_model()
         user, created = User.objects.get_or_create(
             username=DEMO_ADMIN_USERNAME,

@@ -1,5 +1,7 @@
 {% extends "admin/delete_confirmation.html" %}
 
 {% block delete_protected %}
+  {{ block.super }}
   <p>This product appears in a saved order. You can <a href="{% url 'store_admin:store_product_change' object.pk %}">edit the product and turn off Active</a> to hide it from customers.</p>
+  <p><a class="button" href="{% url 'store_admin:store_product_changelist' %}">Back to products</a></p>
 {% endblock %}

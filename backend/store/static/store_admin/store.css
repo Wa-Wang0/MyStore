@@ -1,3 +1,215 @@
+/* --- Kubo Corner brand palette for the Django admin ---------------------- */
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+    --primary: #4a2f21;
+    --secondary: #7a4a2e;
+    --accent: #c98a2b;
+    --primary-fg: #fff8ee;
+    --header-bg: #4a2f21;
+    --header-color: #f6ecdd;
+    --header-link-color: #f6ecdd;
+    --breadcrumbs-bg: #5b3a29;
+    --breadcrumbs-fg: #eadbc8;
+    --breadcrumbs-link-fg: #fff8ee;
+    --button-bg: #7a4a2e;
+    --button-hover-bg: #5b3a29;
+    --default-button-bg: #4a2f21;
+    --default-button-hover-bg: #5b3a29;
+    --object-tools-bg: #7a4a2e;
+    --object-tools-hover-bg: #5b3a29;
+}
+
+/* Light only. Deliberately NOT applied to :root, otherwise a device in dark
+   mode that uses the "auto" theme would inherit light link/row colours. */
+html[data-theme="light"] {
+    --link-fg: #8a4b1f;
+    --link-hover-color: #b85f1c;
+    --selected-bg: #f0e0cb;
+    --selected-row: #f7ecdd;
+}
+
+/* Dark palette, kept warm and high-contrast so text and icons stay legible. */
+html[data-theme="dark"] {
+    --body-bg: #171310;
+    --body-fg: #f2ebe2;
+    --body-quiet-color: #c9bdae;
+    --body-medium-color: #ded4c7;
+    --body-loud-color: #ffffff;
+
+    --darkened-bg: #221c17;
+    --hairline-color: #3b322a;
+    --border-color: #4d4238;
+
+    --link-fg: #f0b979;
+    --link-hover-color: #ffd09a;
+    --link-selected-fg: #d8a76a;
+
+    --selected-bg: #3a2d21;
+    --selected-row: #2c231b;
+
+    --error-fg: #ff8b8b;
+    --message-success-bg: #1f5c36;
+    --message-warning-bg: #6b4a10;
+    --message-error-bg: #6d1f1f;
+
+    --object-tools-bg: #a5621f;
+    --object-tools-fg: #ffffff;
+    --object-tools-hover-bg: #c07429;
+    --button-bg: #8a5323;
+    --button-hover-bg: #a5621f;
+    --default-button-bg: #a5621f;
+    --default-button-hover-bg: #c07429;
+
+    --close-button-bg: #3f362d;
+    --close-button-hover-bg: #564a3d;
+
+    color-scheme: dark;
+}
+
+/* Same palette when the OS/browser is dark and the theme is "auto". */
+@media (prefers-color-scheme: dark) {
+    html[data-theme="auto"] {
+        --body-bg: #171310;
+        --body-fg: #f2ebe2;
+        --body-quiet-color: #c9bdae;
+        --body-medium-color: #ded4c7;
+        --body-loud-color: #ffffff;
+
+        --darkened-bg: #221c17;
+        --hairline-color: #3b322a;
+        --border-color: #4d4238;
+
+        --link-fg: #f0b979;
+        --link-hover-color: #ffd09a;
+        --link-selected-fg: #d8a76a;
+
+        --selected-bg: #3a2d21;
+        --selected-row: #2c231b;
+
+        --error-fg: #ff8b8b;
+        --message-success-bg: #1f5c36;
+        --message-warning-bg: #6b4a10;
+        --message-error-bg: #6d1f1f;
+
+        --object-tools-bg: #a5621f;
+        --object-tools-fg: #ffffff;
+        --object-tools-hover-bg: #c07429;
+        --button-bg: #8a5323;
+        --button-hover-bg: #a5621f;
+        --default-button-bg: #a5621f;
+        --default-button-hover-bg: #c07429;
+
+        --close-button-bg: #3f362d;
+        --close-button-hover-bg: #564a3d;
+
+        color-scheme: dark;
+    }
+}
+
+#header {
+    background: linear-gradient(135deg, #4a2f21, #5b3a29 60%, #3f2619);
+    align-items: center;
+}
+
+/* --- Theme switch (replaces Django's cycle button) ---------------------- */
+.theme-switch {
+    cursor: pointer;
+    display: inline-flex;
+    margin-inline-start: .5rem;
+    vertical-align: middle;
+}
+
+.theme-switch__input {
+    height: 1px;
+    opacity: 0;
+    position: absolute;
+    width: 1px;
+}
+
+.theme-switch__track {
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .42);
+    border-radius: 999px;
+    display: inline-block;
+    height: 28px;
+    position: relative;
+    transition: background-color .2s ease, border-color .2s ease;
+    width: 56px;
+}
+
+.theme-switch__icon {
+    color: #fff;
+    height: 14px;
+    opacity: .9;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 14px;
+    z-index: 1;
+}
+
+.theme-switch__icon--sun { left: 6px; }
+.theme-switch__icon--moon { right: 6px; }
+
+.theme-switch__knob {
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+    height: 22px;
+    left: 2px;
+    position: absolute;
+    top: 2px;
+    transition: transform .2s ease;
+    width: 22px;
+    z-index: 2;
+}
+
+.theme-switch__input:checked + .theme-switch__track {
+    background: #c98a2b;
+    border-color: #f0c78f;
+}
+
+.theme-switch__input:checked + .theme-switch__track .theme-switch__knob {
+    transform: translateX(30px);
+}
+
+.theme-switch__input:focus-visible + .theme-switch__track {
+    outline: 3px solid #ffd09a;
+    outline-offset: 2px;
+}
+
+
+#site-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.12rem;
+    font-weight: 400;
+    letter-spacing: .02em;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#site-name a:link,
+#site-name a:visited {
+    font-weight: 600;
+}
+
+/* The switch lives in the branding row, so drop the copy in #user-tools
+   (Django hides #user-tools entirely on narrower windows). */
+#user-tools .theme-switch {
+    display: none;
+}
+
+#branding {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .75rem;
+}
+
+@media (max-width: 767px) {
+    #site-name { font-size: 1rem; white-space: normal; }
+}
+
 .store-metrics,
 .store-records,
 .store-order {
@@ -64,4 +276,131 @@
     flex-wrap: wrap;
     gap: .5rem;
     margin-top: 1rem;
+}
+
+/* Clear buttons for form inputs (see admin-forms.js) */
+.clearable-input {
+    display: block;
+    max-width: 100%;
+    position: relative;
+    width: 100%;
+}
+
+.clearable-input input {
+    padding-right: 38px !important;
+    width: 100%;
+}
+
+.clearable-input__button {
+    align-items: center;
+    background: var(--close-button-bg);
+    border: 0;
+    border-radius: 50%;
+    color: var(--body-fg);
+    cursor: pointer;
+    display: none;
+    font-size: 16px;
+    height: 22px;
+    justify-content: center;
+    line-height: 1;
+    padding: 0;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 22px;
+}
+
+.clearable-input.has-value .clearable-input__button {
+    display: inline-flex;
+}
+
+.clearable-input__button:hover,
+.clearable-input__button:focus-visible {
+    background: var(--close-button-hover-bg);
+    color: var(--body-loud-color);
+}
+
+/* Slightly softer, more modern form controls in the admin */
+#product_form input[type="text"],
+#product_form input[type="url"],
+#product_form input[type="number"],
+#product_form select,
+#product_form textarea,
+#category_form input[type="text"] {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+#product_form input:focus,
+#product_form select:focus,
+#product_form textarea:focus,
+#category_form input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(201, 138, 43, 0.22);
+    outline: none;
+}
+
+/* --- Dark-mode readability and icon contrast ---------------------------- */
+html[data-theme="dark"] .store-metrics dt,
+html[data-theme="dark"] .store-details dt,
+html[data-theme="dark"] .store-items .quiet,
+html[data-theme="dark"] .help,
+html[data-theme="dark"] .helptext,
+html[data-theme="dark"] p.help {
+    color: var(--body-quiet-color);
+}
+
+html[data-theme="dark"] #changelist-filter h2,
+html[data-theme="dark"] #changelist-filter h3,
+html[data-theme="dark"] .module caption,
+html[data-theme="dark"] .module h2 {
+    color: var(--body-loud-color);
+}
+
+html[data-theme="dark"] #result_list thead th a,
+html[data-theme="dark"] #result_list thead th {
+    color: var(--body-medium-color);
+}
+
+html[data-theme="dark"] .paginator a,
+html[data-theme="dark"] .paginator .this-page {
+    color: var(--link-fg);
+}
+
+/* Brighter focus rings so keyboard users can see where they are. */
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+    outline-color: #ffd09a;
+}
+
+/* The add/change action icons are dark SVGs; lift them off the dark table. */
+html[data-theme="dark"] .addlink,
+html[data-theme="dark"] .changelink,
+html[data-theme="dark"] .inlinechangelink {
+    opacity: .95;
+    filter: brightness(1.45) saturate(1.15);
+}
+
+html[data-theme="dark"] .object-tools a {
+    color: var(--object-tools-fg);
+    font-weight: 600;
+}
+
+/* On narrower desktops the 240px filter column squeezes the change list and
+   clips the right-hand columns. Stack the filter below the table instead. */
+@media (max-width: 1366px) {
+    #changelist {
+        flex-direction: column;
+    }
+
+    #changelist #changelist-filter {
+        flex: 1 1 auto;
+        margin: 1.25rem 0 0;
+        width: 100%;
+    }
 }

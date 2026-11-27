@@ -54,7 +54,7 @@ ROOT_URLCONF = "config.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / "templates"],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -129,8 +129,8 @@ REST_FRAMEWORK = {
     # Scoped rates are applied explicitly by the public views. Override them in
     # .env when the demo traffic pattern differs.
     "DEFAULT_THROTTLE_RATES": {
-        "orders": os.getenv("THROTTLE_ORDERS", "30/hour"),
-        "cart": os.getenv("THROTTLE_CART", "120/min"),
+        "orders": os.getenv("THROTTLE_ORDERS", "60/hour"),
+        "cart": os.getenv("THROTTLE_CART", "240/min"),
     },
 }
 

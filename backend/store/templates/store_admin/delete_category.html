@@ -1,0 +1,7 @@
+{% extends "admin/delete_confirmation.html" %}
+
+{% block delete_protected %}
+  {{ block.super }}
+  <p>This category still has products. Move or delete those products first, then try again.</p>
+  <p><a class="button" href="{% url 'store_admin:store_category_changelist' %}">Back to categories</a></p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Kubo Corner admin" }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'store_admin/store.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="icon" type="image/svg+xml" href="{% static 'store_admin/favicon.svg' %}">
+  <script defer src="{% static 'store_admin/theme-toggle.js' %}"></script>
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name"><a href="{% url 'store_admin:index' %}">{{ site_header|default:"Kubo Corner administration" }}</a></div>
+  {% include "admin/color_theme_toggle.html" %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

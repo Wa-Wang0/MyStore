@@ -50,6 +50,15 @@ class PublicProductApiTests(APITestCase):
     def test_no_match_returns_empty_list(self):
         self.assertEqual(self.names("/api/products/?search=zzzz"), [])
 
+    def test_typo_search_finds_the_closest_products(self):
+        # "Barko" is a typo for "Barako"; the exact search misses, so the
+        # closest names are returned instead of an empty page.
+        self.assertEqual(self.names("/api/products/?search=Barko"), ["Barako Beans"])
+        self.assertEqual(self.names("/api/products/?search=cold brwe"), ["Cold Brew"])
+
+    def test_typo_search_still_respects_the_category_filter(self):
+        self.assertEqual(self.names(f"/api/products/?search=Barko&category={self.pastry.id}"), [])
+
     def test_search_category_and_sort_work_together(self):
         url = f"/api/products/?search=o&category={self.coffee.id}&sort=price_desc"
         # "o" matches Cold Brew, Barako Beans, Instant Coffee (Old Blend is inactive)
@@ -191,7 +200,7 @@ class CheckoutApiTests(APITestCase):
     def payload(self, items=None, **overrides):
         data = {
             "customer_name": "Ana Reyes",
-            "email": "  ANA@Example.com ",
+            "email": "  ANA@Gmail.com ",
             "contact_number": "0917 123 4567",
             "delivery_address": "12 Mabini St, Sample City",
             "payment_method": "Cash on Delivery",
@@ -215,7 +224,7 @@ class CheckoutApiTests(APITestCase):
         data = res.json()
         self.assertEqual(data["status"], "Pending")
         self.assertEqual(data["total_cents"], 32550)  # 2 x 120.00 + 85.50
-        self.assertEqual(data["email"], "ana@example.com")  # trimmed + lowercased
+        self.assertEqual(data["email"], "ana@gmail.com")  # trimmed + lowercased
         self.assertRegex(data["order_number"], r"^CT-\d{8}-[A-Z2-9]{6}$")
         self.assertEqual(len(data["items"]), 2)
         self.assertEqual(Order.objects.count(), 1)
@@ -282,15 +291,20 @@ class CheckoutApiTests(APITestCase):
         self.assert_rejected("customer_name", customer_name="     ")
 
     def test_invalid_email_rejected(self):
-        for bad in ("", "   ", "not-an-email", "a@b", "a b@c.com"):
+        for bad in ("", "   ", "not-an-email", "a@b", "a b@c.com", "ana@.com", "ana@@gmail.com", "ana@gmail"):
             self.assert_rejected("email", email=bad)
 
+    def test_non_gmail_email_accepted(self):
+        for good in ("ana@yahoo.com", "ana@outlook.com.ph", "ana.reyes+shop@example.org"):
+            self.assertEqual(self.place(items=[self.line(self.instant, 1)], email=good).status_code, 201, msg=good)
+
     def test_invalid_contact_number_rejected(self):
-        for bad in ("", "   ", "abc", "12345", "0917-ABC-1234"):
+        for bad in ("", "   ", "abc", "12345", "0917-ABC-1234", "12", "123456", "+", "++63 917 123 4567"):
             self.assert_rejected("contact_number", contact_number=bad)
 
     def test_common_phone_formats_accepted(self):
-        for good in ("0917 123 4567", "+63 917 123 4567", "(032) 123-4567", "09171234567"):
+        for good in ("0917 123 4567", "0917-123-4567", "09171234567", "+63 917 123 4567",
+                     "+639171234567", "(032) 123-4567", "+1 415 555 0100"):
             self.assertEqual(self.place(items=[self.line(self.instant, 1)], contact_number=good).status_code, 201, msg=good)
 
     def test_blank_address_and_bad_payment_rejected(self):
