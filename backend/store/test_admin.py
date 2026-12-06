@@ -57,6 +57,22 @@ class StoreAdminTests(TestCase):
         self.client.post(reverse("store_admin:logout"))
         self.assertEqual(self.client.get(dashboard).status_code, 302)
 
+    def test_non_staff_account_cannot_reach_the_admin(self):
+        shopper = get_user_model().objects.create_user("shopper", password="not-staff-pass")
+        self.client.force_login(shopper)
+        response = self.client.get(reverse("store_admin:index"))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.startswith(reverse("store_admin:login")))
+
+    def test_staff_without_order_permission_is_denied_customer_data(self):
+        picker = get_user_model().objects.create_user(
+            "picker", password="staff-no-perms", is_staff=True
+        )
+        self.place_order()
+        self.client.force_login(picker)
+        self.assertEqual(self.client.get(reverse("store_admin:customers")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("store_admin:store_order_changelist")).status_code, 403)
+
     def test_product_search_combines_category_and_displayed_status(self):
         pastry = Category.objects.create(name="Pastries")
         Product.objects.create(name="Cold Brew Cake", category=pastry, price_cents=8500, stock=2)
