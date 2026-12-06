@@ -45,6 +45,48 @@ export function newCheckoutReference() {
   });
 }
 
+export const CHECKOUT_REFERENCE_KEY = "cubestore_checkout_reference_v1";
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function getStorage() {
+  try {
+    return globalThis.localStorage ?? null;
+  } catch {
+    return null; // storage blocked (private mode, etc.)
+  }
+}
+
+/**
+ * The idempotency key for this cart, kept in localStorage so a lost response
+ * followed by a page reload still replays the SAME key instead of creating a
+ * second order. The key is scoped to the cart contents: editing the cart (or a
+ * completed order clearing the key) starts a fresh checkout.
+ */
+export function checkoutReferenceFor(cartKey, storage = getStorage()) {
+  try {
+    const saved = JSON.parse(storage?.getItem(CHECKOUT_REFERENCE_KEY) ?? "null");
+    if (saved?.cartKey === cartKey && UUID.test(saved.reference)) return saved.reference;
+  } catch {
+    /* unreadable value: fall through and start a fresh checkout */
+  }
+  const reference = newCheckoutReference();
+  try {
+    storage?.setItem(CHECKOUT_REFERENCE_KEY, JSON.stringify({ cartKey, reference }));
+  } catch {
+    /* ignore: the key still works for this page load */
+  }
+  return reference;
+}
+
+/** Forget the key once an order is saved, so the next cart starts a new order. */
+export function clearCheckoutReference(storage = getStorage()) {
+  try {
+    storage?.removeItem(CHECKOUT_REFERENCE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function validateCheckout(values) {
   const errors = {};
   const phone = values.contact_number.trim();

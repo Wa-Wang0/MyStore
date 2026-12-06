@@ -6,7 +6,9 @@ import { useCart } from "../../components/CartProvider.jsx";
 import { EmptyState, ErrorBox, Loading } from "../../components/Feedback.jsx";
 import Toast from "../../components/Toast.jsx";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle.js";
-import { PAYMENT_METHODS, cleanPhoneInput, newCheckoutReference, validateCheckout } from "../../utils/checkout.js";
+import {
+  PAYMENT_METHODS, checkoutReferenceFor, cleanPhoneInput, clearCheckoutReference, validateCheckout,
+} from "../../utils/checkout.js";
 import { saveLastOrder } from "../../utils/lastOrder.js";
 import { formatPHP } from "../../utils/money.js";
 
@@ -56,7 +58,8 @@ export default function Checkout() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [checkoutReference] = useState(newCheckoutReference); // stable idempotency key
+  // Stable and persisted: a reload after a lost response reuses the same key.
+  const [checkoutReference] = useState(() => checkoutReferenceFor(itemsKey));
   const submitting = useRef(false); // blocks a second submit even before React re-renders
 
   if (items.length === 0) {
@@ -112,6 +115,7 @@ export default function Checkout() {
       });
       // Only reached when the order was really saved.
       saveLastOrder(order);
+      clearCheckoutReference(); // the next cart must become a new order
       navigate("/order-confirmation", { replace: true, state: { order } });
       clearCart();
     } catch (error) {
