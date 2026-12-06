@@ -20,5 +20,6 @@ Checks 01–04 were completed during the build. The verification below combines 
 - **Test date** November 23, 2026
 - **Re-verified** November 27, 2026 (automated suites and production build; screenshots captured November 26)
 - **Hardened** December 6, 2026: the checkout idempotency key is persisted per cart so a reload after a lost response replays the order instead of duplicating it, and non-staff / permission-limited accounts were verified to be denied store admin data.
+- **Production readiness** December 6, 2026: added an env-driven Postgres option (`DB_ENGINE=postgres`), production security settings (SameSite cookies, HSTS, CSRF trusted origins, proxy SSL header), an env-driven admin site URL, `NUM_PROXIES` for throttling, and GitHub Actions CI. `manage.py check --deploy --fail-level WARNING` passes with production values; the Postgres connection was not exercised against a live server on this machine.
 - **Environment** Windows, Microsoft Edge (Chromium) for screenshots, Brave (Chromium) for the demo video, Python 3.14, Node.js 24, SQLite
 - **Automated checks** 57 Django tests passed, 26 frontend tests passed, and the Vite production build succeeded.

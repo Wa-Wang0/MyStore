@@ -10,6 +10,17 @@ Work top to bottom; each item has a **done-when** check and a **verify** step.
 - [x] Confirmed admin uses real Django session auth (only the seeded demo password is public and is skipped when `DEBUG=False`).
 - [x] Updated `EXPLANATION.md`, `TEST_LOG.md` (57 backend / 26 frontend / build green).
 
+## Done (Day 3 — production readiness)
+
+- [x] Added a PostgreSQL branch (`DB_ENGINE=postgres`) with `psycopg[binary]` in `requirements.txt`; SQLite stays the default. See `backend/config/settings.py` database block.
+- [x] Hardened production settings: `SameSite=Lax` cookies, `X_FRAME_OPTIONS=DENY`, `SECURE_CONTENT_TYPE_NOSNIFF`, `SECURE_REFERRER_POLICY`, `CSRF_TRUSTED_ORIGINS`, HSTS subdomain/preload flags, and opt-in `SECURE_PROXY_SSL_HEADER`.
+- [x] Made the admin "view site" link env-driven via `STORE_SITE_URL` (`backend/store/admin.py`).
+- [x] Added `NUM_PROXIES` so throttling can trust `X-Forwarded-For` behind a known proxy.
+- [x] Extended `backend/.env.example` with Postgres, CSRF, proxy, HSTS, and site-URL variables.
+- [x] Added GitHub Actions CI (`.github/workflows/ci.yml`): migrations check, `check --deploy --fail-level WARNING`, Django tests, frontend tests, and build.
+- [x] Updated `README.md` (real-auth wording, production/CI section, current test counts).
+- [ ] Run the Postgres path against a live server (blocked here by a machine DLL policy; config was verified with `manage.py check`).
+
 ---
 
 ## P0 — correctness & security (do first)
@@ -32,13 +43,15 @@ should be rejected, not silently answered with someone else's order.
 - Verify: `manage.py test store` and a manual two-worker check if Redis is available.
 
 ### 3. Production settings hardening
+**Done in Day 3.**
 - Files: `backend/config/settings.py:113`.
 - Do/add: `SESSION_COOKIE_SAMESITE="Lax"`, `CSRF_COOKIE_SAMESITE="Lax"`, `CSRF_TRUSTED_ORIGINS` (env), `SECURE_PROXY_SSL_HEADER`, `SECURE_CONTENT_TYPE_NOSNIFF=True`, `SECURE_REFERRER_POLICY`, and make the admin `site_url` (`backend/store/admin.py:29`) env-driven instead of hardcoded `localhost:5173`.
 - Done-when: `DEBUG=False` boot works with only env vars set; `manage.py check --deploy` has no high-severity warnings.
 - Verify: `set DEBUG=False` + `SECRET_KEY` + `ALLOWED_HOSTS`, then `python manage.py check --deploy`.
 
 ### 4. Add `.env.example`
-- Files: new `backend/.env.example`; document vars already read in `backend/config/settings.py` and `README.md`.
+**Done in Day 3** (extended with Postgres and security vars).
+- Files: `backend/.env.example`; document vars already read in `backend/config/settings.py` and `README.md`.
 - Do: list `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS`, `DB_ENGINE`/`DB_*`, `SQLITE_PATH`, `CORS_ALLOWED_ORIGINS`, `THROTTLE_ORDERS`, `THROTTLE_CART`, TLS flags.
 - Done-when: a fresh clone can copy it and run.
 - Verify: `python manage.py check` with the example values.
@@ -48,6 +61,7 @@ should be rejected, not silently answered with someone else's order.
 ## P1 — production readiness
 
 ### 5. Database beyond SQLite
+**Configured in Day 3** (Postgres branch + driver); still needs a live-server run.
 - Files: `backend/config/settings.py:71`.
 - Notes: MySQL is already supported (`DB_ENGINE=mysql`); Postgres is not. Pick one and make it the documented production default.
 - Do: add the Postgres branch (or verify MySQL end-to-end), pin the driver in `backend/requirements.txt`, and document migrations.
