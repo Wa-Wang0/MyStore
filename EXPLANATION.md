@@ -21,7 +21,7 @@ Referenced products and categories are protected from deletion. Staff can hide a
 
 ## Limitations
 
-Payment methods are demo selections only. The admin login is simulated demo authentication and is unsuitable for production. The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits is recovered when the browser retries with the same client reference; if that reference is lost (for example after a page reload), a repeat submission can create a second order.
+Payment methods are demo selections only. The admin uses Django's real session authentication; only the seeded demo account has a public password, and seeding skips it when `DEBUG=False` (use `createsuperuser` for a real staff account). The supported review setup is local SQLite with fictional data. MySQL was outside the acceptance run. A connection loss after an order commits is recovered when the browser retries with the same client reference, which is now persisted in `localStorage` per cart, so a page reload replays the original order instead of creating a duplicate; the key is only lost if the customer clears site data or uses a different browser/device.
 
 ## Tools and disclosure
 

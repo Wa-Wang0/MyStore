@@ -19,5 +19,6 @@ Checks 01–04 were completed during the build. The verification below combines 
 
 - **Test date** November 23, 2026
 - **Re-verified** November 27, 2026 (automated suites and production build; screenshots captured November 26)
+- **Hardened** December 6, 2026: the checkout idempotency key is persisted per cart so a reload after a lost response replays the order instead of duplicating it, and non-staff / permission-limited accounts were verified to be denied store admin data.
 - **Environment** Windows, Microsoft Edge (Chromium) for screenshots, Brave (Chromium) for the demo video, Python 3.14, Node.js 24, SQLite
-- **Automated checks** 55 Django tests passed, 22 frontend tests passed, and the Vite production build succeeded.
+- **Automated checks** 57 Django tests passed, 26 frontend tests passed, and the Vite production build succeeded.
