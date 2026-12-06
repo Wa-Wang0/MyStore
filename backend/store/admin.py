@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.conf import settings
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import URLValidator
@@ -26,7 +27,7 @@ class StoreAdminSite(admin.AdminSite):
     site_title = "Kubo Corner admin"
     index_title = "Store overview"
     index_template = "store_admin/index.html"
-    site_url = "http://localhost:5173/"
+    site_url = settings.STORE_SITE_URL
 
     def index(self, request, extra_context=None):
         can_view_orders = self._can_view_orders(request)

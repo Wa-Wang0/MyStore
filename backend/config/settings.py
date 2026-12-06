@@ -68,8 +68,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# --- Database: SQLite by default, MySQL when DB_ENGINE=mysql -----------------
-if os.getenv("DB_ENGINE", "sqlite").lower() == "mysql":
+# --- Database: SQLite by default; Postgres or MySQL in production -----------
+DB_ENGINE = os.getenv("DB_ENGINE", "sqlite").lower()
+if DB_ENGINE in {"postgres", "postgresql"}:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("DB_NAME", "kubo_corner"),
+            "USER": os.getenv("DB_USER", "postgres"),
+            "PASSWORD": os.getenv("DB_PASSWORD", ""),
+            "HOST": os.getenv("DB_HOST", "127.0.0.1"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+            # Reuse connections instead of reconnecting on every request.
+            "CONN_MAX_AGE": int(os.getenv("DB_CONN_MAX_AGE", "60")),
+        }
+    }
+elif DB_ENGINE == "mysql":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.mysql",
@@ -110,12 +124,26 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# --- Transport / cookie hardening (active only outside DEBUG) ----------------
+# --- Transport / cookie hardening (secure cookies active outside DEBUG) ------
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
+CSRF_COOKIE_SAMESITE = "Lax"
+X_FRAME_OPTIONS = "DENY"
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
 SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", False)
+SECURE_HSTS_PRELOAD = env_bool("SECURE_HSTS_PRELOAD", False)
 SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", False)
+# Trust X-Forwarded-Proto only when the app runs behind a known reverse proxy.
+if env_bool("TRUST_PROXY_HEADERS", False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS", "")
+
+# Public URL of the React storefront, used by the staff dashboard links.
+STORE_SITE_URL = os.getenv("STORE_SITE_URL", "http://localhost:5173/")
 
 # --- Django REST Framework ---------------------------------------------------
 REST_FRAMEWORK = {
@@ -132,6 +160,9 @@ REST_FRAMEWORK = {
         "orders": os.getenv("THROTTLE_ORDERS", "60/hour"),
         "cart": os.getenv("THROTTLE_CART", "240/min"),
     },
+    # Number of reverse proxies whose X-Forwarded-For header DRF may trust when
+    # identifying a client for throttling. 0/None means "trust none".
+    "NUM_PROXIES": int(os.getenv("NUM_PROXIES", "0")) or None,
 }
 
 CORS_ALLOWED_ORIGINS = env_list(
