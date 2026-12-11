@@ -63,6 +63,9 @@ class Order(models.Model):
     # Client-generated idempotency key. A replayed checkout returns this order
     # instead of creating a duplicate. Optional for backwards compatibility.
     client_reference = models.UUIDField(null=True, blank=True, unique=True, editable=False)
+    # SHA-256 of the normalized checkout payload. A replay must match this hash
+    # so a reused reference can never return an order for a different cart.
+    request_fingerprint = models.CharField(max_length=64, blank=True, default="", editable=False)
     customer_name = models.CharField(max_length=150)
     email = models.EmailField()  # always saved trimmed + lowercase
     contact_number = models.CharField(max_length=30)

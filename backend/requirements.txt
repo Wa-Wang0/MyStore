@@ -3,3 +3,4 @@ djangorestframework>=3.15
 django-cors-headers>=4.3
 python-dotenv>=1.0
 psycopg[binary]>=3.2  # PostgreSQL driver used when DB_ENGINE=postgres
+redis>=5.0  # Cache driver used when CACHE_URL points at Redis

@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 
 from .models import Category, Product
 from .serializers import CategorySerializer, CheckoutSerializer, OrderSerializer, ProductSerializer
-from .services import CartChanged, place_order, validate_cart
+from .services import CartChanged, ReferenceMismatch, place_order, validate_cart
 
 
 def active_products():
@@ -171,6 +171,8 @@ class OrderCreateView(APIView):
             order, created = place_order(serializer.validated_data)
         except CartChanged as changed:
             return Response(changed.payload, status=status.HTTP_409_CONFLICT)
+        except ReferenceMismatch as mismatch:
+            return Response(mismatch.payload, status=status.HTTP_409_CONFLICT)
         return Response(
             OrderSerializer(order).data,
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,

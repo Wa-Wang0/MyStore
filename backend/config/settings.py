@@ -168,3 +168,23 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = env_list(
     "CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173"
 )
+
+# --- Cache: backs DRF throttling --------------------------------------------
+# LocMemCache is per-process, so in production set CACHE_URL to a shared cache
+# (e.g. redis://127.0.0.1:6379/1) and point every worker at it. Otherwise each
+# worker enforces its own rate limit. Requires the "redis" package for Redis.
+CACHE_URL = os.getenv("CACHE_URL", "").strip()
+if CACHE_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": CACHE_URL,
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "kubo-corner-locmem",
+        }
+    }

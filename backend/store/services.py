@@ -2,6 +2,8 @@
 
 Step 2b: cart validation. Step 3: checkout (place_order). Step 4: status transitions.
 """
+import hashlib
+import json
 import secrets
 
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -118,6 +120,21 @@ class CartChanged(Exception):
         }
 
 
+class ReferenceMismatch(Exception):
+    """A client_reference was reused with a different checkout payload."""
+
+    def __init__(self, order_number):
+        super().__init__("reference mismatch")
+        self.order_number = order_number
+        self.payload = {
+            "code": "reference_mismatch",
+            "detail": (
+                "This checkout reference was already used for a different order. "
+                "Start a new checkout instead of retrying with the same reference."
+            ),
+        }
+
+
 def _parse_checkout_items(raw_items):
     """Strictly parse checkout items. Each needs product_id, quantity and the
     unit_price_cents the customer SAW (used only to detect price changes, never
@@ -149,6 +166,36 @@ def _fresh_cart(wanted):
     return validate_cart(
         [{"product_id": pid, "quantity": item["quantity"]} for pid, item in wanted.items()]
     )
+
+
+def checkout_fingerprint(data):
+    """Hash the normalized checkout payload for idempotency checks.
+
+    Only fields that define the order are included. Items are merged and sorted
+    so line order and duplicate entries do not change the hash.
+    """
+    wanted = _parse_checkout_items(data.get("items"))
+    canonical = {
+        "items": sorted(
+            [pid, item["quantity"], item["seen_price"]]
+            for pid, item in wanted.items()
+        ),
+        "customer_name": (data.get("customer_name") or "").strip(),
+        "email": (data.get("email") or "").strip().lower(),
+        "contact_number": (data.get("contact_number") or "").strip(),
+        "delivery_address": (data.get("delivery_address") or "").strip(),
+        "payment_method": data.get("payment_method") or "",
+        "notes": (data.get("notes") or "").strip(),
+    }
+    encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def _replay(existing, data):
+    """Return an existing order only when the replay carries the same payload."""
+    if existing.request_fingerprint and existing.request_fingerprint != checkout_fingerprint(data):
+        raise ReferenceMismatch(existing.order_number)
+    return existing
 
 
 def _new_order_number():
@@ -203,7 +250,7 @@ def place_order(data):
     if reference:
         existing = Order.objects.filter(client_reference=reference).first()
         if existing is not None:
-            return existing, False
+            return _replay(existing, data), False
 
     try:
         return _place_order(data), True
@@ -215,7 +262,7 @@ def place_order(data):
         if reference:
             existing = Order.objects.filter(client_reference=reference).first()
             if existing is not None:
-                return existing, False
+                return _replay(existing, data), False
         raise
 
 
@@ -260,6 +307,7 @@ def _place_order(data):
     total_cents = sum(products[pid].price_cents * item["quantity"] for pid, item in wanted.items())
     order = _create_order(
         client_reference=data.get("client_reference"),
+        request_fingerprint=checkout_fingerprint(data),
         customer_name=data["customer_name"],
         email=data["email"],
         contact_number=data["contact_number"],

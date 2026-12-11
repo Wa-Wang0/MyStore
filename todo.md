@@ -21,26 +21,32 @@ Work top to bottom; each item has a **done-when** check and a **verify** step.
 - [x] Updated `README.md` (real-auth wording, production/CI section, current test counts).
 - [ ] Run the Postgres path against a live server (blocked here by a machine DLL policy; config was verified with `manage.py check`).
 
+## Done (Day 4 — P0 hardening)
+
+- [x] Bound the idempotency key to the checkout payload: `Order.request_fingerprint` stores a SHA-256 of the normalized items and customer fields, and a reused `client_reference` with a different payload now returns `409 reference_mismatch` instead of another order. See `backend/store/services.py` (`checkout_fingerprint`, `_replay`, `ReferenceMismatch`) and `backend/store/views.py`.
+- [x] Added an env-driven `CACHES` block: `LocMemCache` by default, `RedisCache` when `CACHE_URL` is set, so throttling can be shared across workers. `redis` added to `requirements.txt` and documented in `.env.example`.
+
 ---
 
 ## P0 — correctness & security (do first)
 
 ### 1. Bind the idempotency key to the request payload
-The server returns the existing order for a reused `client_reference` even if the
-payload/cart is different. That is standard idempotency, but a mismatched replay
-should be rejected, not silently answered with someone else's order.
-- Files: `backend/store/services.py:196` (`place_order`), `backend/store/models.py:65` (`Order.client_reference`).
-- Do: store a hash of the normalized payload (or the cart line snapshot) with the order; on replay compare and return `409 cart_changed` (or a new `409 reference_mismatch`) when it differs.
+**Done in Day 4.**
+The server used to return the existing order for a reused `client_reference`
+even when the payload/cart was different. It now stores a hash of the normalized
+payload and rejects a mismatched replay with `409 reference_mismatch`.
+- Files: `backend/store/services.py` (`place_order`, `checkout_fingerprint`, `_replay`), `backend/store/models.py` (`Order.request_fingerprint`).
 - Done-when: replaying the same reference with a *different* cart returns 409 and creates nothing; the same cart still returns the original order (200).
-- Verify: add tests near `backend/store/tests.py:243` (`test_replayed_checkout_returns_the_original_order_once`).
+- Verify: `backend/store/tests.py` (`test_replayed_reference_with_a_different_cart_is_rejected`, `test_replayed_reference_with_changed_details_is_rejected`).
 
 ### 2. Make throttling correct behind a proxy / multiple workers
-`ScopedRateThrottle` keys on the client IP and the default cache is per-process
-`LocMemCache`, so limits are per-worker and can be bypassed or skewed.
-- Files: `backend/config/settings.py:120` (DRF), `backend/config/settings.py` (CACHES not set).
-- Do: add an env-driven `CACHES` block (Redis for prod, locmem for dev) and `NUM_PROXIES` / trusted `X-Forwarded-For` handling.
-- Done-when: documented cache + proxy settings; existing `ThrottleTests` (`backend/store/tests.py:409`) still pass.
-- Verify: `manage.py test store` and a manual two-worker check if Redis is available.
+**Done in Day 4.**
+`ScopedRateThrottle` keys on the client IP and the default cache was per-process
+`LocMemCache`, so limits were per-worker and could be bypassed or skewed.
+- Files: `backend/config/settings.py` (DRF `NUM_PROXIES`, `CACHES` block).
+- Done: env-driven `CACHES` (Redis for prod via `CACHE_URL`, locmem for dev) plus `NUM_PROXIES` / trusted `X-Forwarded-For` handling.
+- Done-when: documented cache + proxy settings; existing `ThrottleTests` (`backend/store/tests.py`) still pass.
+- Verify: `manage.py test store`; live Redis check still optional.
 
 ### 3. Production settings hardening
 **Done in Day 3.**

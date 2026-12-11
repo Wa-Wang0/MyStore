@@ -79,6 +79,7 @@ A category has many products. An order has one or more order items, each linked 
 - Switch the database with `DB_ENGINE=postgres` and the `DB_*` values in `.env`; `psycopg[binary]` is installed from `requirements.txt`. Run `manage.py migrate` against the new database.
 - Set `DEBUG=False`, a long `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and the transport flags (`SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`, `SECURE_HSTS_INCLUDE_SUBDOMAINS`, `SECURE_HSTS_PRELOAD`). Behind a reverse proxy also set `TRUST_PROXY_HEADERS=True`.
 - Set `STORE_SITE_URL` to the public storefront URL so the admin "view site" link is correct.
+- Set `CACHE_URL` (e.g. `redis://127.0.0.1:6379/1`) so every worker shares throttle state. With it unset the app uses per-process `LocMemCache`, which is fine for local dev only.
 - Verify the configuration with `python manage.py check --deploy --fail-level WARNING`.
 - GitHub Actions (`.github/workflows/ci.yml`) runs the migrations check, system and production checks, Django tests, frontend tests, and the production build on every push and pull request.
 

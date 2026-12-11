@@ -258,6 +258,28 @@ class CheckoutApiTests(APITestCase):
         self.assertEqual(Order.objects.count(), 2)
         self.assertEqual(self.stock(self.instant), 7)
 
+    def test_replayed_reference_with_a_different_cart_is_rejected(self):
+        reference = str(uuid.uuid4())
+        first = self.place(client_reference=reference)
+        self.assertEqual(first.status_code, 201)
+
+        second = self.place(client_reference=reference, items=[self.line(self.instant, 1)])
+        self.assertEqual(second.status_code, 409)
+        self.assertEqual(second.json()["code"], "reference_mismatch")
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertEqual(OrderItem.objects.count(), 2)  # original lines untouched
+        self.assertEqual(self.stock(self.cold), 3)      # deducted once only
+        self.assertEqual(self.stock(self.instant), 8)
+
+    def test_replayed_reference_with_changed_details_is_rejected(self):
+        reference = str(uuid.uuid4())
+        self.assertEqual(self.place(client_reference=reference).status_code, 201)
+
+        changed = self.place(client_reference=reference, delivery_address="99 Rizal Ave, Other City")
+        self.assertEqual(changed.status_code, 409)
+        self.assertEqual(changed.json()["code"], "reference_mismatch")
+        self.assertEqual(Order.objects.count(), 1)
+
     def test_invalid_client_reference_is_rejected(self):
         self.assert_rejected("client_reference", client_reference="not-a-uuid")
 
